@@ -1,0 +1,12 @@
+:80 {
+    encode gzip
+
+    basicauth {
+        {$BASIC_AUTH_USER} {$BASIC_AUTH_PASSWORD_HASH}
+    }
+
+    reverse_proxy web:3000 {
+        header_up X-Forwarded-User {http.auth.user.id}
+        header_up X-Forwarded-For {remote_host}
+    }
+}
