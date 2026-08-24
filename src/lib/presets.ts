@@ -65,6 +65,37 @@ export const RUSSIAN_PRESET_PROMPTS: PresetPrompt[] = [
   },
 ];
 
+export const BELARUSIAN_PRESET_PROMPTS: PresetPrompt[] = [
+  {
+    id: "summarize",
+    label: "Зрабіць рэзюмэ",
+    prompt: "Калі ласка, сцісла і зразумела рэзюмайце наступны тэкст:\n\n",
+    description: "Скараціце любы тэкст да асноўных пунктаў",
+  },
+  {
+    id: "meeting-notes",
+    label: "Нататкі сустрэчы",
+    prompt:
+      "Пераўтварыце наступныя нататкі ў структураваны пратакол сустрэчы з парадкам дня, рашэннямі і пунктамі дзеянняў:\n\n",
+    description: "Структуруйце парадак дня, рашэнні і пункты дзеянняў",
+  },
+  {
+    id: "explain",
+    label: "Растлумачыць проста",
+    prompt: "Растлумачце наступную тэму простымі словамі:\n\n",
+    description: "Растлумачце любую тэму простай мовай",
+  },
+  {
+    id: "presentation-outline",
+    label: "План прэзентацыі",
+    prompt:
+      "Стварыце план прэзентацыі па наступнай тэме. Уключыце загалоўкі слайдаў і асноўныя пункты:\n\n",
+    description: "План слайдаў і асноўных пунктаў для выступлення",
+  },
+];
+
 export function getPresetPrompts(locale: Locale): PresetPrompt[] {
-  return locale === "ru" ? RUSSIAN_PRESET_PROMPTS : PRESET_PROMPTS;
+  if (locale === "ru") return RUSSIAN_PRESET_PROMPTS;
+  if (locale === "be") return BELARUSIAN_PRESET_PROMPTS;
+  return PRESET_PROMPTS;
 }

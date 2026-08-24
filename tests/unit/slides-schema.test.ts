@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   pptxDeckSchema,
   pptxSlideSchema,
+  slideRegenerationRequestSchema,
   slideGenerationRequestSchema,
 } from "@/lib/validation/slides-schema";
 
@@ -238,6 +239,21 @@ describe("slides-schema", () => {
     }
   });
 
+  it("accepts Belarusian on the generation request and deck", () => {
+    const request = slideGenerationRequestSchema.safeParse({
+      topic: "Штучны інтэлект",
+      locale: "be",
+    });
+    expect(request.success).toBe(true);
+
+    const deck = pptxDeckSchema.safeParse({
+      title: "Прэзентацыя",
+      locale: "be",
+      slides: [{ title: "Тэма", bullets: ["Пункт"] }],
+    });
+    expect(deck.success).toBe(true);
+  });
+
   it("defaults the theme to modern-dark", () => {
     const result = pptxDeckSchema.safeParse({
       title: "Deck",
@@ -247,5 +263,38 @@ describe("slides-schema", () => {
     if (result.success) {
       expect(result.data.theme).toBe("modern-dark");
     }
+  });
+
+  it("accepts a valid single-slide regeneration request", () => {
+    const result = slideRegenerationRequestSchema.safeParse({
+      deck: validDeck,
+      index: 1,
+      instruction: "Make the conclusion more practical.",
+      locale: "en",
+    });
+
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects a regeneration index outside the deck", () => {
+    const result = slideRegenerationRequestSchema.safeParse({
+      deck: validDeck,
+      index: 2,
+      instruction: "Rewrite this slide.",
+      locale: "en",
+    });
+
+    expect(result.success).toBe(false);
+  });
+
+  it("rejects empty regeneration instructions", () => {
+    const result = slideRegenerationRequestSchema.safeParse({
+      deck: validDeck,
+      index: 0,
+      instruction: "   ",
+      locale: "en",
+    });
+
+    expect(result.success).toBe(false);
   });
 });

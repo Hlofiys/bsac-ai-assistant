@@ -1,16 +1,33 @@
 "use client";
 
 import Image from "next/image";
+import { ChevronDown, ChevronUp, Pencil, Plus, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { getDeckTheme } from "@/lib/deck-themes";
 import { plural } from "@/lib/i18n/dictionaries";
 import { useLocale } from "@/lib/i18n/locale-provider";
 import type { PptxDeck, PptxSlide } from "@/lib/validation/slides-schema";
+import { cn } from "@/lib/utils";
 
 type SlidePreviewProps = {
   deck: PptxDeck;
+  activeIndex?: number | null;
+  onEdit?: (index: number) => void;
+  onMove?: (index: number, direction: "up" | "down") => void;
+  onDelete?: (index: number) => void;
+  onAdd?: () => void;
+  canAdd?: boolean;
 };
 
-export function SlidePreview({ deck }: SlidePreviewProps) {
+export function SlidePreview({
+  deck,
+  activeIndex = null,
+  onEdit,
+  onMove,
+  onDelete,
+  onAdd,
+  canAdd = true,
+}: SlidePreviewProps) {
   const { locale, dict } = useLocale();
   const theme = getDeckTheme(deck.theme);
 
@@ -23,19 +40,45 @@ export function SlidePreview({ deck }: SlidePreviewProps) {
           color: `#${theme.titleBg ? (theme.titleFg ?? "ffffff") : theme.text}`,
         }}
       >
-        <h3 className="text-lg font-semibold">{deck.title}</h3>
-        <p className="mt-1 text-sm opacity-80">
-          {plural(
-            locale,
-            deck.slides.length,
-            dict.slides.preview.slidesGenerated,
-          )}
-        </p>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h3 className="text-lg font-semibold">{deck.title}</h3>
+            <p className="mt-1 text-sm opacity-80">
+              {plural(
+                locale,
+                deck.slides.length,
+                dict.slides.preview.slidesGenerated,
+              )}
+            </p>
+          </div>
+          {onAdd ? (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={onAdd}
+              disabled={!canAdd}
+            >
+              <Plus aria-hidden="true" />
+              {dict.slides.addSlide}
+            </Button>
+          ) : null}
+        </div>
       </div>
 
       <div className="grid gap-3 md:grid-cols-2">
         {deck.slides.map((slide, index) => (
-          <SlideCard key={index} slide={slide} index={index} theme={theme} />
+          <SlideCard
+            key={index}
+            slide={slide}
+            index={index}
+            theme={theme}
+            active={activeIndex === index}
+            slideCount={deck.slides.length}
+            canDelete={deck.slides.length > 1}
+            onEdit={onEdit}
+            onMove={onMove}
+            onDelete={onDelete}
+          />
         ))}
       </div>
     </div>
@@ -46,10 +89,22 @@ function SlideCard({
   slide,
   index,
   theme,
+  active,
+  slideCount,
+  canDelete,
+  onEdit,
+  onMove,
+  onDelete,
 }: {
   slide: PptxSlide;
   index: number;
   theme: ReturnType<typeof getDeckTheme>;
+  active: boolean;
+  slideCount: number;
+  canDelete: boolean;
+  onEdit?: (index: number) => void;
+  onMove?: (index: number, direction: "up" | "down") => void;
+  onDelete?: (index: number) => void;
 }) {
   const accent = accentFor(theme, index);
   const number = String(index + 1).padStart(2, "0");
@@ -59,7 +114,11 @@ function SlideCard({
   return (
     <div
       data-testid="slide-card"
-      className="relative overflow-hidden rounded-lg border border-white/10 p-4"
+      data-active={active ? "true" : "false"}
+      className={cn(
+        "relative overflow-hidden rounded-lg border border-white/10 p-4 transition-shadow",
+        active && "ring-primary ring-offset-background ring-2 ring-offset-2",
+      )}
       style={{ backgroundColor: `#${theme.bg}`, color: `#${theme.text}` }}
     >
       {theme.deco ? (
@@ -85,12 +144,59 @@ function SlideCard({
           >
             {number} — {layoutLabel}
           </span>
-          <span
-            className="rounded-full px-2 py-0.5 text-[10px] font-medium"
-            style={{ backgroundColor: `${accent}22`, color: accent }}
-          >
-            {slide.title.split(" ")[0] ?? "Slide"}
-          </span>
+          <div className="flex items-center gap-0.5">
+            {onEdit ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-xs"
+                onClick={() => onEdit(index)}
+                aria-label={`${dict.slides.edit}: ${slide.title}`}
+                className="text-current hover:bg-white/10"
+              >
+                <Pencil aria-hidden="true" />
+              </Button>
+            ) : null}
+            {onMove ? (
+              <>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  onClick={() => onMove(index, "up")}
+                  disabled={index === 0}
+                  aria-label={`${dict.slides.moveUp}: ${slide.title}`}
+                  className="text-current hover:bg-white/10"
+                >
+                  <ChevronUp aria-hidden="true" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  onClick={() => onMove(index, "down")}
+                  disabled={index >= slideCount - 1}
+                  aria-label={`${dict.slides.moveDown}: ${slide.title}`}
+                  className="text-current hover:bg-white/10"
+                >
+                  <ChevronDown aria-hidden="true" />
+                </Button>
+              </>
+            ) : null}
+            {onDelete ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-xs"
+                onClick={() => onDelete(index)}
+                disabled={!canDelete}
+                aria-label={`${dict.slides.delete}: ${slide.title}`}
+                className="text-current hover:bg-white/10"
+              >
+                <Trash2 aria-hidden="true" />
+              </Button>
+            ) : null}
+          </div>
         </div>
 
         {slide.layout === "title" || slide.layout === "section" ? (

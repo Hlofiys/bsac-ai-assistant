@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { DECK_THEME_IDS } from "@/lib/deck-themes";
+import { fileAttachmentSchema } from "@/lib/validation/files-schema";
 
 export const deckThemeSchema = z.enum(DECK_THEME_IDS).default("modern-dark");
 export type DeckThemeId = z.infer<typeof deckThemeSchema>;
@@ -13,8 +14,9 @@ export const slideGenerationRequestSchema = z.object({
   audience: z.string().trim().max(300).optional().default(""),
   slideCount: z.coerce.number().int().min(3).max(20).default(8),
   additionalInstructions: z.string().trim().max(1000).optional().default(""),
-  locale: z.enum(["en", "ru"]).default("ru"),
+  locale: z.enum(["en", "ru", "be"]).default("ru"),
   theme: deckThemeSchema.optional(),
+  files: z.array(fileAttachmentSchema).max(4).optional().default([]),
 });
 
 export type SlideGenerationRequest = z.infer<
@@ -86,7 +88,28 @@ export const pptxDeckSchema = z.object({
   title: z.string().trim().min(1).max(200),
   slides: z.array(pptxSlideSchema).min(1).max(20),
   theme: deckThemeSchema.optional(),
+  locale: z.enum(["en", "ru", "be"]).optional(),
 });
+
+export const slideRegenerationRequestSchema = z
+  .object({
+    deck: pptxDeckSchema,
+    index: z.coerce.number().int().min(0).max(19),
+    instruction: z.string().trim().min(1).max(1000),
+    locale: z.enum(["en", "ru", "be"]).default("ru"),
+  })
+  .superRefine((request, ctx) => {
+    if (request.index >= request.deck.slides.length) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["index"],
+        message: "Slide index is outside the deck.",
+      });
+    }
+  });
 
 export type PptxSlide = z.infer<typeof pptxSlideSchema>;
 export type PptxDeck = z.infer<typeof pptxDeckSchema>;
+export type SlideRegenerationRequest = z.infer<
+  typeof slideRegenerationRequestSchema
+>;

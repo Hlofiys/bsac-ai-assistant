@@ -11,10 +11,14 @@ type Entry = {
   resetAt: number;
 };
 
+const MIN_WINDOW_MS = 10;
+
 function getWindowMs(): number {
   const raw = process.env.RATE_LIMIT_WINDOW_MS;
   const parsed = raw ? Number.parseInt(raw, 10) : NaN;
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : 60_000;
+  return Number.isFinite(parsed) && parsed > 0
+    ? Math.max(parsed, MIN_WINDOW_MS)
+    : 60_000;
 }
 
 function getMaxRequests(): number {

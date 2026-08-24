@@ -42,8 +42,8 @@ export default function RootLayout({
           <SessionProvider>
             <ThemeProvider defaultTheme="system">{children}</ThemeProvider>
           </SessionProvider>
+          <Toaster />
         </LocaleProvider>
-        <Toaster />
       </body>
     </html>
   );

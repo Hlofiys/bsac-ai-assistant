@@ -7,6 +7,7 @@ import { DefaultChatTransport } from "ai";
 import { AlertCircle, ChevronDown, RefreshCw, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChatInput } from "@/components/chat/chat-input";
+import { DocumentTools } from "@/components/documents/document-tools";
 import { MessageList } from "@/components/chat/message-list";
 import { PresetPrompts } from "@/components/chat/preset-prompts";
 import { getFriendlyChatError } from "@/lib/chat-errors";
@@ -14,7 +15,13 @@ import { filesToFileUIParts } from "@/lib/files/file-ui-parts";
 import { useLocale } from "@/lib/i18n/locale-provider";
 import { useChatSessions } from "@/lib/sessions/session-store";
 
-export function ChatPanel() {
+type ChatPanelProps = {
+  onPresentationFromDocuments?: (files: File[]) => void;
+};
+
+export function ChatPanel({
+  onPresentationFromDocuments,
+}: ChatPanelProps = {}) {
   const { activeSessionId, loaded, getSessionMessages } = useChatSessions();
 
   if (!loaded || !activeSessionId) return null;
@@ -24,6 +31,7 @@ export function ChatPanel() {
       key={activeSessionId}
       sessionId={activeSessionId}
       initialMessages={getSessionMessages(activeSessionId)}
+      onPresentationFromDocuments={onPresentationFromDocuments}
     />
   );
 }
@@ -31,11 +39,19 @@ export function ChatPanel() {
 type ChatPanelInnerProps = {
   sessionId: string;
   initialMessages: UIMessage[];
+  onPresentationFromDocuments?: (files: File[]) => void;
 };
 
-function ChatPanelInner({ sessionId, initialMessages }: ChatPanelInnerProps) {
+function ChatPanelInner({
+  sessionId,
+  initialMessages,
+  onPresentationFromDocuments,
+}: ChatPanelInnerProps) {
   const { dict, locale } = useLocale();
-  const { updateSessionMessages } = useChatSessions();
+  const { sessions, updateSessionMessages } = useChatSessions();
+  const knowledgeEnabled =
+    sessions.find((session) => session.id === sessionId)?.knowledgeEnabled ??
+    false;
 
   const transport = React.useMemo(
     () =>
@@ -44,6 +60,7 @@ function ChatPanelInner({ sessionId, initialMessages }: ChatPanelInnerProps) {
         prepareSendMessagesRequest: ({ messages }) => ({
           body: {
             locale,
+            knowledge: knowledgeEnabled,
             messages: messages.map((message) => {
               const text = message.parts
                 .map((part) =>
@@ -56,7 +73,9 @@ function ChatPanelInner({ sessionId, initialMessages }: ChatPanelInnerProps) {
               const attachments = message.parts
                 .filter(
                   (part): part is Extract<typeof part, { type: "file" }> =>
-                    part.type === "file" && typeof part.url === "string",
+                    part.type === "file" &&
+                    typeof part.url === "string" &&
+                    part.url.startsWith("data:"),
                 )
                 .map((part) => ({
                   filename: part.filename,
@@ -73,7 +92,7 @@ function ChatPanelInner({ sessionId, initialMessages }: ChatPanelInnerProps) {
           },
         }),
       }),
-    [locale],
+    [knowledgeEnabled, locale],
   );
 
   const { messages, sendMessage, status, error, clearError, stop } = useChat({
@@ -138,7 +157,9 @@ function ChatPanelInner({ sessionId, initialMessages }: ChatPanelInnerProps) {
     const lastUserFiles = lastUserMessage?.parts
       .filter(
         (part): part is Extract<typeof part, { type: "file" }> =>
-          part.type === "file" && typeof part.url === "string",
+          part.type === "file" &&
+          typeof part.url === "string" &&
+          part.url.startsWith("data:"),
       )
       .map((part) => ({
         type: "file" as const,
@@ -161,7 +182,7 @@ function ChatPanelInner({ sessionId, initialMessages }: ChatPanelInnerProps) {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <MessageList messages={messages} isLoading={status === "submitted"} />
 
       {error ? (
@@ -189,6 +210,17 @@ function ChatPanelInner({ sessionId, initialMessages }: ChatPanelInnerProps) {
       ) : null}
 
       <div className="mx-auto w-full max-w-3xl px-4 pt-2 pb-2">
+        {files.length > 0 ? (
+          <DocumentTools
+            files={files}
+            onClose={() => {
+              setFiles([]);
+              setFileError(null);
+            }}
+            onPresentation={onPresentationFromDocuments}
+            isStreaming={isStreaming}
+          />
+        ) : null}
         <div className="min-w-0">
           <div className="hidden md:block">
             <PresetPrompts
@@ -213,16 +245,15 @@ function ChatPanelInner({ sessionId, initialMessages }: ChatPanelInnerProps) {
                 aria-hidden="true"
               />
             </button>
-
-            {presetsOpen ? (
-              <div className="mt-2">
-                <PresetPrompts
-                  onSelect={handlePresetSelect}
-                  disabled={isStreaming}
-                />
-              </div>
-            ) : null}
           </div>
+          {presetsOpen ? (
+            <div className="mt-2 md:hidden">
+              <PresetPrompts
+                onSelect={handlePresetSelect}
+                disabled={isStreaming}
+              />
+            </div>
+          ) : null}
         </div>
       </div>
 

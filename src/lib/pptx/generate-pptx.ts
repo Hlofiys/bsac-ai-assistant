@@ -8,6 +8,7 @@ import {
   type DeckTheme,
   type DeckVariation,
 } from "@/lib/deck-themes";
+import type { Locale } from "@/lib/i18n/dictionaries";
 import type { PptxDeck, PptxSlide } from "@/lib/validation/slides-schema";
 
 type Slide = PptxGenJS.Slide;
@@ -22,6 +23,42 @@ const WIDE_HEIGHT = 7.5;
 const WHITE = "FFFFFF";
 
 const branding = getBranding();
+
+type PptxLabels = {
+  presentation: string;
+  topic: string;
+  quote: string;
+  visual: string;
+  results: string;
+};
+
+const PPTX_LABELS: Record<Locale, PptxLabels> = {
+  en: {
+    presentation: "PRESENTATION",
+    topic: "TOPIC",
+    quote: "QUOTE",
+    visual: "VISUAL",
+    results: "RESULTS",
+  },
+  ru: {
+    presentation: "ПРЕЗЕНТАЦИЯ",
+    topic: "ТЕМА",
+    quote: "ЦИТАТА",
+    visual: "ВИЗУАЛИЗАЦИЯ",
+    results: "РЕЗУЛЬТАТЫ",
+  },
+  be: {
+    presentation: "ПРЭЗЕНТАЦЫЯ",
+    topic: "ТЭМА",
+    quote: "ЦЫТАТА",
+    visual: "ВІЗУАЛІЗАЦЫЯ",
+    results: "ВЫНІКІ",
+  },
+};
+
+function getPptxLabels(locale: Locale): PptxLabels {
+  return PPTX_LABELS[locale];
+}
 
 function accentFor(
   theme: DeckTheme,
@@ -234,6 +271,7 @@ function renderTitleSlide(
   deck: PptxDeck,
   theme: DeckTheme,
   variation: DeckVariation,
+  labels: PptxLabels,
 ): void {
   const slide = pptx.addSlide();
   const accent = accentFor(theme, variation, 0);
@@ -271,7 +309,7 @@ function renderTitleSlide(
     });
   }
 
-  slide.addText("ПРЕЗЕНТАЦИЯ", {
+  slide.addText(labels.presentation, {
     x: 1.1,
     y: 2.0,
     w: 7,
@@ -406,6 +444,7 @@ function renderContentSlide(
   variation: DeckVariation,
   pageNumber: string,
   index: number,
+  labels: PptxLabels,
 ): void {
   const contentSlide = pptx.addSlide();
   const accent = accentFor(theme, variation, index);
@@ -428,7 +467,7 @@ function renderContentSlide(
 
   addKicker(
     contentSlide,
-    `${String(index + 1).padStart(2, "0")} — ТЕМА`,
+    `${String(index + 1).padStart(2, "0")} — ${labels.topic}`,
     theme,
     variation,
     index,
@@ -559,6 +598,7 @@ function renderQuoteSlide(
   variation: DeckVariation,
   pageNumber: string,
   index: number,
+  labels: PptxLabels,
 ): void {
   const contentSlide = pptx.addSlide();
   const accent = accentFor(theme, variation, index);
@@ -578,7 +618,7 @@ function renderQuoteSlide(
 
   addKicker(
     contentSlide,
-    `${String(index + 1).padStart(2, "0")} — ЦИТАТА`,
+    `${String(index + 1).padStart(2, "0")} — ${labels.quote}`,
     theme,
     variation,
     index,
@@ -636,9 +676,18 @@ function renderImageSlide(
   variation: DeckVariation,
   pageNumber: string,
   index: number,
+  labels: PptxLabels,
 ): void {
   if (!slide.image?.url) {
-    renderContentSlide(pptx, slide, theme, variation, pageNumber, index);
+    renderContentSlide(
+      pptx,
+      slide,
+      theme,
+      variation,
+      pageNumber,
+      index,
+      labels,
+    );
     return;
   }
 
@@ -650,7 +699,7 @@ function renderImageSlide(
   addOfficialRule(contentSlide, theme, variation, index);
   addKicker(
     contentSlide,
-    `${String(index + 1).padStart(2, "0")} — ВИЗУАЛИЗАЦИЯ`,
+    `${String(index + 1).padStart(2, "0")} — ${labels.visual}`,
     theme,
     variation,
     index,
@@ -723,6 +772,7 @@ function renderStatsSlide(
   variation: DeckVariation,
   pageNumber: string,
   index: number,
+  labels: PptxLabels,
 ): void {
   const contentSlide = pptx.addSlide();
   const accent = accentFor(theme, variation, index);
@@ -732,7 +782,7 @@ function renderStatsSlide(
   addOfficialRule(contentSlide, theme, variation, index);
   addKicker(
     contentSlide,
-    `${String(index + 1).padStart(2, "0")} — РЕЗУЛЬТАТЫ`,
+    `${String(index + 1).padStart(2, "0")} — ${labels.results}`,
     theme,
     variation,
     index,
@@ -808,6 +858,7 @@ export async function generatePptxBuffer(
   const { deck } = options;
   const theme = getDeckTheme(deck.theme);
   const variation = computeVariation(deckSeedOf(deck));
+  const labels = getPptxLabels(deck.locale ?? "ru");
 
   const pptx = new PptxGenJS();
   pptx.defineLayout({ name: "WIDE", width: WIDE_WIDTH, height: WIDE_HEIGHT });
@@ -824,7 +875,7 @@ export async function generatePptxBuffer(
 
     switch (slide.layout) {
       case "title":
-        renderTitleSlide(pptx, deck, theme, variation);
+        renderTitleSlide(pptx, deck, theme, variation, labels);
         break;
       case "section":
         renderSectionSlide(pptx, slide, theme, variation, pageNumber, index);
@@ -833,16 +884,48 @@ export async function generatePptxBuffer(
         renderTwoColumnSlide(pptx, slide, theme, variation, pageNumber, index);
         break;
       case "quote":
-        renderQuoteSlide(pptx, slide, theme, variation, pageNumber, index);
+        renderQuoteSlide(
+          pptx,
+          slide,
+          theme,
+          variation,
+          pageNumber,
+          index,
+          labels,
+        );
         break;
       case "image":
-        renderImageSlide(pptx, slide, theme, variation, pageNumber, index);
+        renderImageSlide(
+          pptx,
+          slide,
+          theme,
+          variation,
+          pageNumber,
+          index,
+          labels,
+        );
         break;
       case "stats":
-        renderStatsSlide(pptx, slide, theme, variation, pageNumber, index);
+        renderStatsSlide(
+          pptx,
+          slide,
+          theme,
+          variation,
+          pageNumber,
+          index,
+          labels,
+        );
         break;
       default:
-        renderContentSlide(pptx, slide, theme, variation, pageNumber, index);
+        renderContentSlide(
+          pptx,
+          slide,
+          theme,
+          variation,
+          pageNumber,
+          index,
+          labels,
+        );
     }
   });
 

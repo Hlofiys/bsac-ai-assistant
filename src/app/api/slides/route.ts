@@ -6,12 +6,22 @@ import {
   SLIDES_RETRY_PROMPT,
   SLIDES_SYSTEM_PROMPT,
 } from "@/lib/ai/prompts";
+import {
+  FileReadError,
+  UnsupportedFileTypeError,
+  buildFileTextBlock,
+  extractFileText,
+  truncateText,
+} from "@/lib/files/extract-file-text";
+import { MAX_EXTRACTED_CHARS_TOTAL } from "@/lib/files/file-limits";
 import { searchPixabayImage } from "@/lib/images/pixabay";
+import { isAllowedPptxImageUrl } from "@/lib/pptx/image-security";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { tryExtractJson } from "@/lib/safe-json";
 import {
   pptxDeckSchema,
   slideGenerationRequestSchema,
+  type SlideGenerationRequest,
   type PptxDeck,
 } from "@/lib/validation/slides-schema";
 
@@ -74,13 +84,30 @@ async function generateDeckOnce(
   return { ok: true, deck: parsed.data };
 }
 
+async function extractSlideDocumentText(
+  files: SlideGenerationRequest["files"],
+): Promise<string> {
+  let budget = MAX_EXTRACTED_CHARS_TOTAL;
+  const blocks: string[] = [];
+
+  for (const file of files) {
+    if (budget <= 0) break;
+    const text = await extractFileText(file);
+    const capped = truncateText(text, budget);
+    blocks.push(buildFileTextBlock(file.filename, capped, budget));
+    budget -= Math.min(text.length, budget);
+  }
+
+  return blocks.join("\n");
+}
+
 /**
  * Resolve a free stock photo for every slide that asks for one.
  * Runs searches in parallel; failures degrade to image-less slides.
  */
 async function attachImages(
   deck: PptxDeck,
-  locale: "en" | "ru",
+  locale: "en" | "ru" | "be",
 ): Promise<PptxDeck> {
   const slides = await Promise.all(
     deck.slides.map(async (slide) => {
@@ -91,7 +118,7 @@ async function attachImages(
         locale,
       });
 
-      if (!image) return slide;
+      if (!image || !isAllowedPptxImageUrl(image.url)) return slide;
 
       return { ...slide, image };
     }),
@@ -137,16 +164,18 @@ export async function POST(request: Request) {
 
   const { topic, audience, slideCount, additionalInstructions, locale, theme } =
     parsed.data;
-  const userPrompt = buildSlidesUserPrompt(
-    topic,
-    audience,
-    slideCount,
-    additionalInstructions,
-    locale,
-    theme,
-  );
 
   try {
+    const documentText = await extractSlideDocumentText(parsed.data.files);
+    const userPrompt = buildSlidesUserPrompt(
+      topic,
+      audience,
+      slideCount,
+      additionalInstructions,
+      locale,
+      theme,
+      documentText,
+    );
     let generation = await generateDeckOnce(userPrompt, SLIDES_SYSTEM_PROMPT);
 
     if (!generation.ok) {
@@ -170,7 +199,7 @@ export async function POST(request: Request) {
     }
 
     const deck = await attachImages(generation.deck, locale);
-    const deckWithTheme = theme ? { ...deck, theme } : deck;
+    const deckWithTheme = { ...deck, locale, ...(theme ? { theme } : {}) };
 
     return Response.json(
       { success: true, deck: deckWithTheme },
@@ -180,6 +209,14 @@ export async function POST(request: Request) {
       },
     );
   } catch (error) {
+    if (error instanceof UnsupportedFileTypeError || error instanceof FileReadError) {
+      return apiError(
+        "BAD_REQUEST",
+        `The file "${error.filename}" could not be processed.`,
+        400,
+        { filename: error.filename },
+      );
+    }
     console.error("[api/slides] generation failed:", error);
 
     if (error instanceof Error && error.name === "AI_APICallError") {

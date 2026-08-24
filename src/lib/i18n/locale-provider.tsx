@@ -23,7 +23,9 @@ const LocaleContext = React.createContext<LocaleContextValue | undefined>(
 function readStoredLocale(): Locale {
   if (typeof window === "undefined") return DEFAULT_LOCALE;
   const stored = window.localStorage.getItem(STORAGE_KEY);
-  return stored === "en" || stored === "ru" ? stored : DEFAULT_LOCALE;
+  return stored === "en" || stored === "ru" || stored === "be"
+    ? stored
+    : DEFAULT_LOCALE;
 }
 
 let storedLocale = DEFAULT_LOCALE;

@@ -5,6 +5,37 @@ export const MAX_TOTAL_FILE_SIZE_BYTES = 10 * 1024 * 1024;
 export const MAX_EXTRACTED_CHARS_PER_FILE = 40_000;
 export const MAX_EXTRACTED_CHARS_TOTAL = 100_000;
 
+/**
+ * Estimate the decoded byte size of a data URL without relying on Node APIs.
+ * This is used by both browser-side and server-side attachment validation.
+ */
+export function getDataUrlByteSize(dataUrl: string): number | null {
+  const separator = dataUrl.indexOf(",");
+  if (separator < 0) return null;
+
+  const header = dataUrl.slice(0, separator).toLowerCase();
+  const payload = dataUrl.slice(separator + 1);
+
+  if (header.includes(";base64")) {
+    const normalized = payload.replace(/\s/g, "");
+    if (normalized.length === 0) return 0;
+
+    const padding = normalized.endsWith("==")
+      ? 2
+      : normalized.endsWith("=")
+        ? 1
+        : 0;
+
+    return Math.max(0, Math.floor((normalized.length * 3) / 4) - padding);
+  }
+
+  try {
+    return new TextEncoder().encode(decodeURIComponent(payload)).byteLength;
+  } catch {
+    return null;
+  }
+}
+
 const CODE_EXTENSIONS = [
   "js",
   "jsx",

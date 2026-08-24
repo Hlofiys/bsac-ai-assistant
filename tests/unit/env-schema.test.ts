@@ -14,6 +14,23 @@ describe("env-schema", () => {
     expect(parsed.DEEPSEEK_TEMPERATURE).toBe(0.4);
     expect(parsed.DEEPSEEK_MAX_TOKENS).toBe(2048);
     expect(parsed.DEEPSEEK_TIMEOUT_MS).toBe(60000);
+    expect(parsed.KNOWLEDGE_DATA_DIR).toBe("./data/knowledge");
+    expect(parsed.ADMIN_PASSWORD).toBeUndefined();
+  });
+
+  it("allows a disabled admin password but rejects short values", () => {
+    expect(
+      serverEnvSchema.safeParse({
+        DEEPSEEK_API_KEY: "sk-test",
+        ADMIN_PASSWORD: "",
+      }).success,
+    ).toBe(true);
+    expect(
+      serverEnvSchema.safeParse({
+        DEEPSEEK_API_KEY: "sk-test",
+        ADMIN_PASSWORD: "short",
+      }).success,
+    ).toBe(false);
   });
 
   it("coerces numeric string values", () => {

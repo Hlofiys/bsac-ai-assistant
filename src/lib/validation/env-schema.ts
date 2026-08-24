@@ -17,6 +17,14 @@ export const serverEnvSchema = z.object({
   OPENROUTER_PROVIDER_ORDER: z.string().optional().default(""),
   OPENROUTER_ROUTE: z.enum(["fallback", "best"]).optional(),
   PIXABAY_API_KEY: z.string().optional().default(""),
+  ADMIN_PASSWORD: z.preprocess(
+    (value) =>
+      typeof value === "string" && value.trim().length === 0
+        ? undefined
+        : value,
+    z.string().min(8, "ADMIN_PASSWORD must be at least 8 characters").optional(),
+  ),
+  KNOWLEDGE_DATA_DIR: z.string().trim().min(1).default("./data/knowledge"),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
@@ -24,7 +32,12 @@ export type ServerEnv = z.infer<typeof serverEnvSchema>;
 let cached: ServerEnv | null = null;
 let cachedError: Error | null = null;
 
-const SECRET_FIELD_NAMES = ["DEEPSEEK_API_KEY", "PIXABAY_API_KEY"];
+const SECRET_FIELD_NAMES = [
+  "DEEPSEEK_API_KEY",
+  "PIXABAY_API_KEY",
+  "ADMIN_PASSWORD",
+  "KNOWLEDGE_DATA_DIR",
+];
 
 /**
  * Parse and validate server environment variables.

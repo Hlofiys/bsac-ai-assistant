@@ -9,7 +9,7 @@ export type PixabayImage = {
 
 export type SearchPixabayOptions = {
   query: string;
-  locale: "en" | "ru";
+  locale: "en" | "ru" | "be";
   signal?: AbortSignal;
 };
 
@@ -28,7 +28,7 @@ type PixabayResponse = {
 function buildPixabayUrl(
   key: string,
   query: string,
-  locale: "en" | "ru",
+  locale: "en" | "ru" | "be",
 ): string {
   const params = new URLSearchParams({
     key,
@@ -38,7 +38,7 @@ function buildPixabayUrl(
     min_width: String(IMAGE_MIN_WIDTH),
     safesearch: "true",
     per_page: "3",
-    lang: locale === "ru" ? "ru" : "en",
+    lang: locale === "en" ? "en" : "ru",
   });
   return `https://pixabay.com/api/?${params.toString()}`;
 }

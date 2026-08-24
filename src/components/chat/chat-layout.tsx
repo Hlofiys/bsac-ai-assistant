@@ -22,6 +22,8 @@ export function ChatLayout({
   const [desktopSidebarOpen, setDesktopSidebarOpen] = React.useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = React.useState(false);
   const [isMobile, setIsMobile] = React.useState(false);
+  const [presentationOpen, setPresentationOpen] = React.useState(false);
+  const [presentationFiles, setPresentationFiles] = React.useState<File[]>([]);
 
   React.useEffect(() => {
     const query = window.matchMedia("(max-width: 767px)");
@@ -46,6 +48,16 @@ export function ChatLayout({
     }
   }
 
+  function handlePresentationFromDocuments(files: File[]) {
+    setPresentationFiles(files);
+    setPresentationOpen(true);
+  }
+
+  function handlePresentationOpenChange(nextOpen: boolean) {
+    setPresentationOpen(nextOpen);
+    if (!nextOpen) setPresentationFiles([]);
+  }
+
   return (
     <div className="flex h-dvh flex-col">
       <BrandingHeader
@@ -55,13 +67,19 @@ export function ChatLayout({
         sessionsOpen={sessionsOpen}
       />
 
-      <main className="flex min-h-0 flex-1 flex-col">
-        <ChatPanel />
+      <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <ChatPanel
+          onPresentationFromDocuments={handlePresentationFromDocuments}
+        />
 
-        <footer className="bg-muted/30 border-t py-3">
+        <footer className="bg-muted/30 shrink-0 border-t py-3">
           <div className="mx-auto flex w-full max-w-4xl items-center justify-between gap-3 px-4">
             <div className="flex items-center gap-3">
-              <SlideGeneratorDialog />
+              <SlideGeneratorDialog
+                initialFiles={presentationFiles}
+                open={presentationOpen}
+                onOpenChange={handlePresentationOpenChange}
+              />
             </div>
             <BrandingFooter />
           </div>

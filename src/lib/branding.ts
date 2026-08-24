@@ -27,8 +27,16 @@ const en: Branding = {
   footerText: "Developed by BSAC",
 };
 
+const be: Branding = {
+  ...ru,
+  appName: "ІІ-асістэнт БДАС",
+  shortDescription: "Унутраны ІІ-асістэнт і генератар прэзентацый",
+  footerText: "Распрацавана ў БДАС",
+  slideWatermark: "БДАС — Акадэмія сувязі",
+};
+
 export function getBranding(locale: Locale = DEFAULT_LOCALE): Branding {
-  const base = locale === "en" ? en : ru;
+  const base = locale === "en" ? en : locale === "be" ? be : ru;
   const appName = process.env.APP_NAME?.trim();
   const shortDescription = process.env.APP_SHORT_DESCRIPTION?.trim();
 

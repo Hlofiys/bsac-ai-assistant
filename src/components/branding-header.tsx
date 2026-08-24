@@ -1,12 +1,13 @@
 "use client";
 
-import { PanelLeft } from "lucide-react";
+import { BookOpen, PanelLeft } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
 import { LocaleToggle } from "@/components/locale-toggle";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { getBranding } from "@/lib/branding";
 import { useLocale } from "@/lib/i18n/locale-provider";
+import { useChatSessions } from "@/lib/sessions/session-store";
 
 type BrandingHeaderProps = {
   envAppName?: string | null;
@@ -22,10 +23,14 @@ export function BrandingHeader({
   sessionsOpen = false,
 }: BrandingHeaderProps = {}) {
   const { dict, locale } = useLocale();
+  const { activeSessionId, sessions, setKnowledgeEnabled } = useChatSessions();
   const branded = getBranding(locale);
   const appName = envAppName ?? branded.appName;
   const shortDescription = envShortDescription ?? branded.shortDescription;
   const logoSrc = branded.logoSrc;
+  const knowledgeEnabled =
+    sessions.find((session) => session.id === activeSessionId)
+      ?.knowledgeEnabled ?? false;
 
   return (
     <header className="bg-background relative border-b">
@@ -56,6 +61,26 @@ export function BrandingHeader({
           ) : null}
         </div>
 
+        {activeSessionId ? (
+          <Button
+            variant={knowledgeEnabled ? "secondary" : "ghost"}
+            size="icon"
+            aria-label={
+              knowledgeEnabled ? dict.knowledge.enabled : dict.knowledge.toggle
+            }
+            aria-pressed={knowledgeEnabled}
+            title={
+              knowledgeEnabled ? dict.knowledge.enabled : dict.knowledge.toggle
+            }
+            onClick={() =>
+              setKnowledgeEnabled(activeSessionId, !knowledgeEnabled)
+            }
+            data-testid="knowledge-toggle"
+            className="shrink-0"
+          >
+            <BookOpen aria-hidden="true" />
+          </Button>
+        ) : null}
         <LocaleToggle />
         <ThemeToggle />
       </div>

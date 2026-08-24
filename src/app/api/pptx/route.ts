@@ -1,5 +1,6 @@
 import { apiError } from "@/lib/api-error";
 import { generatePptxBuffer, slugifyFileName } from "@/lib/pptx/generate-pptx";
+import { isAllowedPptxImageUrl } from "@/lib/pptx/image-security";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { pptxDeckSchema } from "@/lib/validation/slides-schema";
 
@@ -42,6 +43,19 @@ export async function POST(request: Request) {
   }
 
   const deck = parsed.data;
+  const unsafeImage = deck.slides.find(
+    (slide) => slide.image && !isAllowedPptxImageUrl(slide.image.url),
+  );
+
+  if (unsafeImage?.image) {
+    return apiError(
+      "BAD_REQUEST",
+      "Deck images must come from the configured stock image provider.",
+      400,
+      { url: unsafeImage.image.url },
+    );
+  }
+
   const fileName = `${slugifyFileName(deck.title)}.pptx`;
 
   try {

@@ -18,6 +18,13 @@ describe("branding", () => {
     expect(branding.slideWatermark).toBe("БГАС — Академия связи");
   });
 
+  it("provides Belarusian branding values", () => {
+    const branding = getBranding("be");
+    expect(branding.appName).toBe("ІІ-асістэнт БДАС");
+    expect(branding.footerText).toBe("Распрацавана ў БДАС");
+    expect(branding.slideWatermark).toBe("БДАС — Акадэмія сувязі");
+  });
+
   it("overrides app name from environment when set", () => {
     const previous = process.env.APP_NAME;
     process.env.APP_NAME = "Test Academy Assistant";

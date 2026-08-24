@@ -30,6 +30,11 @@ export function LocaleToggle() {
             {dict.localeToggle.english}
           </span>
         </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setLocale("be")}>
+          <span className={locale === "be" ? "font-semibold" : undefined}>
+            {dict.localeToggle.belarusian}
+          </span>
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

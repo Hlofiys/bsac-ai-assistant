@@ -19,6 +19,18 @@ type DbLike = {
   deleteSession: (id: string) => Promise<void>;
 };
 
+function withoutFileData(session: ChatSession): ChatSession {
+  return {
+    ...session,
+    messages: session.messages.map((message) => ({
+      ...message,
+      parts: message.parts.map((part) =>
+        part.type === "file" ? { ...part, url: "" } : part,
+      ),
+    })),
+  };
+}
+
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, DB_VERSION);
@@ -31,7 +43,8 @@ function openDatabase(): Promise<IDBDatabase> {
     };
 
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error("IndexedDB open failed"));
+    request.onerror = () =>
+      reject(request.error ?? new Error("IndexedDB open failed"));
     request.onblocked = () => reject(new Error("IndexedDB open blocked"));
   });
 }
@@ -39,7 +52,8 @@ function openDatabase(): Promise<IDBDatabase> {
 function requestToPromise<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error("IndexedDB request failed"));
+    request.onerror = () =>
+      reject(request.error ?? new Error("IndexedDB request failed"));
   });
 }
 
@@ -62,7 +76,7 @@ function createDb(): DbLike {
     async putSession(session) {
       const db = await getDb();
       const transaction = db.transaction(STORE_NAME, "readwrite");
-      transaction.objectStore(STORE_NAME).put(session);
+      transaction.objectStore(STORE_NAME).put(withoutFileData(session));
       await new Promise<void>((resolve, reject) => {
         transaction.oncomplete = () => resolve();
         transaction.onerror = () =>
@@ -95,7 +109,7 @@ export function createSessionStorage(): DbLike {
         return [...map.values()];
       },
       async putSession(session) {
-        map.set(session.id, session);
+        map.set(session.id, withoutFileData(session));
       },
       async deleteSession(id) {
         map.delete(id);

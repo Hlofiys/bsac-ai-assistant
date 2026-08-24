@@ -43,22 +43,24 @@ test.describe("BSAC AI Assistant smoke test", () => {
       window.localStorage.setItem("app-locale", "en");
     });
 
-    const streamChunks = [
-      { type: "start", messageId: "mock-msg-1" },
-      { type: "text-start", id: "mock-msg-1" },
-      {
-        type: "text-delta",
-        id: "mock-msg-1",
-        delta:
-          "This is a **mocked** assistant response.\n\n- First point\n- Second point",
-      },
-      { type: "text-end", id: "mock-msg-1" },
-      { type: "finish", finishReason: "stop" },
-    ]
-      .map((part) => `data: ${JSON.stringify(part)}\n\n`)
-      .join("");
-
+    let responseCount = 0;
     await page.route("**/api/chat", async (route) => {
+      const messageId = `mock-msg-${++responseCount}`;
+      const streamChunks = [
+        { type: "start", messageId },
+        { type: "text-start", id: messageId },
+        {
+          type: "text-delta",
+          id: messageId,
+          delta:
+            "This is a **mocked** assistant response.\n\n- First point\n- Second point",
+        },
+        { type: "text-end", id: messageId },
+        { type: "finish", finishReason: "stop" },
+      ]
+        .map((part) => `data: ${JSON.stringify(part)}\n\n`)
+        .join("");
+
       await route.fulfill({
         status: 200,
         contentType: "text/event-stream",
@@ -75,6 +77,21 @@ test.describe("BSAC AI Assistant smoke test", () => {
         status: 200,
         contentType: "application/json",
         body: JSON.stringify({ success: true, deck: SAMPLE_DECK }),
+      });
+    });
+
+    await page.route("**/api/slides/regenerate", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          success: true,
+          slide: {
+            title: "Regenerated slide",
+            bullets: ["A refreshed point", "A practical example"],
+            layout: "content",
+          },
+        }),
       });
     });
 
@@ -124,6 +141,7 @@ test.describe("BSAC AI Assistant smoke test", () => {
         .getByRole("main")
         .getByRole("button", { name: "New chat", exact: true }),
     ).toHaveCount(0);
+    await expect(page.getByTestId("document-tools")).toHaveCount(0);
   });
 
   test("toggles the desktop sidebar from the header", async ({ page }) => {
@@ -163,6 +181,21 @@ test.describe("BSAC AI Assistant smoke test", () => {
     await expect(page.locator("html")).toHaveClass(/dark/);
   });
 
+  test("switches the interface to Belarusian", async ({ page }) => {
+    await page.goto("/");
+
+    await page.getByRole("button", { name: "Change language" }).click();
+    await page.getByRole("menuitem", { name: "Беларуская" }).click();
+
+    await expect(page.locator("html")).toHaveAttribute("lang", "be");
+    await expect(
+      page.getByRole("button", { name: "Змяніць мову" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "ІІ-асістэнт БДАС" }),
+    ).toBeVisible();
+  });
+
   test("opens the mobile sidebar for starting a chat", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
@@ -186,7 +219,117 @@ test.describe("BSAC AI Assistant smoke test", () => {
 
     await expect(
       page.getByRole("textbox", { name: "Chat message" }),
-    ).toHaveValue(/Please summarize the following text clearly and concisely/);
+      ).toHaveValue(/Please summarize the following text clearly and concisely/);
+  });
+
+  test("creates a quiz from an attached document", async ({ page }) => {
+    await page.route("**/api/documents", async (route) => {
+      expect(route.request().postDataJSON()).toMatchObject({ action: "quiz" });
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          success: true,
+          action: "quiz",
+          result: {
+            title: "Manual quiz",
+            questions: [
+              {
+                question: "What is the right answer?",
+                options: ["No", "Yes"],
+                correctAnswer: 1,
+                explanation: "The manual says yes.",
+              },
+            ],
+          },
+        }),
+      });
+    });
+    await page.goto("/");
+    await page.locator('input[type="file"]').setInputFiles({
+      name: "manual.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("The right answer is yes."),
+    });
+    await expect(page.getByTestId("document-tools")).toBeVisible();
+    await page.getByRole("button", { name: "Quiz" }).click();
+    await expect(page.getByRole("heading", { name: "Manual quiz" })).toBeVisible();
+    await page.getByRole("button", { name: "Yes" }).click();
+    await page.getByRole("button", { name: "Reveal score" }).click();
+    await expect(page.getByText("Score: 1 of 1")).toBeVisible();
+  });
+
+  test("edits a document letter and downloads DOCX", async ({ page }) => {
+    await page.route("**/api/documents", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          success: true,
+          action: "letter",
+          result: {
+            recipient: "Faculty office",
+            subject: "Original subject",
+            salutation: "Dear colleagues,",
+            body: "Please review the attached notes.",
+            closing: "Regards,",
+            sender: "Assistant",
+          },
+        }),
+      });
+    });
+    await page.route("**/api/documents/docx", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType:
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        headers: { "Content-Disposition": 'attachment; filename="letter.docx"' },
+        body: Buffer.from("PK\x03\x04mock-docx-content"),
+      });
+    });
+    await page.goto("/");
+    await page.locator('input[type="file"]').setInputFiles({
+      name: "notes.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("Meeting notes"),
+    });
+    await page.getByRole("button", { name: "Letter" }).click();
+    await page.getByLabel("Subject").fill("Edited subject");
+    const downloadPromise = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Download .docx" }).click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe("letter.docx");
+  });
+
+  test("opens document presentation mode with the attached source", async ({
+    page,
+  }) => {
+    let slideRequest: { files?: Array<{ filename?: string }> } | null = null;
+    await page.unroute("**/api/slides");
+    await page.route("**/api/slides", async (route) => {
+      slideRequest = JSON.parse(route.request().postData() ?? "{}") as {
+        files?: Array<{ filename?: string }>;
+      };
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ success: true, deck: SAMPLE_DECK }),
+      });
+    });
+    await page.goto("/");
+    await page.locator('input[type="file"]').setInputFiles({
+      name: "source.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("Source material"),
+    });
+    await page
+      .getByTestId("document-tools")
+      .getByRole("button", { name: "Presentation" })
+      .click();
+    await page.getByLabel("Topic *").fill("Source presentation");
+    await page.getByRole("button", { name: "Generate slides" }).click();
+    await expect(page.getByTestId("slide-preview")).toBeVisible();
+    await expect.poll(() => slideRequest?.files?.[0]?.filename).toBe("source.txt");
   });
 
   test("sends a message and renders the mocked assistant reply", async ({
@@ -206,6 +349,68 @@ test.describe("BSAC AI Assistant smoke test", () => {
     });
     await expect(messages.getByText("First point")).toBeVisible();
     await expect(messages.getByText("Second point")).toBeVisible();
+  });
+
+  test("sends the knowledge flag and renders cited sources", async ({ page }) => {
+    await page.unroute("**/api/chat");
+    let requestBody: { knowledge?: boolean } | null = null;
+    await page.route("**/api/chat", async (route) => {
+      requestBody = JSON.parse(route.request().postData() ?? "{}") as {
+        knowledge?: boolean;
+      };
+      const messageId = "kb-message";
+      const stream = [
+        { type: "start", messageId },
+        {
+          type: "data-kb-sources",
+          data: [
+            {
+              id: "source-1",
+              documentId: "doc-1",
+              filename: "handbook.pdf",
+              page: 4,
+            },
+          ],
+        },
+        { type: "text-start", id: messageId },
+        { type: "text-delta", id: messageId, delta: "The policy is [1]." },
+        { type: "text-end", id: messageId },
+        { type: "finish", finishReason: "stop" },
+      ]
+        .map((part) => `data: ${JSON.stringify(part)}\n\n`)
+        .join("");
+      await route.fulfill({
+        status: 200,
+        contentType: "text/event-stream",
+        headers: {
+          "cache-control": "no-cache",
+          "x-vercel-ai-ui-message-stream": "v1",
+        },
+        body: `${stream}data: [DONE]\n\n`,
+      });
+    });
+
+    await page.goto("/");
+    await page.getByTestId("knowledge-toggle").first().click();
+    await page.getByRole("textbox", { name: "Chat message" }).fill("policy");
+    await page.getByRole("button", { name: "Send message" }).click();
+
+    await expect.poll(() => requestBody?.knowledge).toBe(true);
+    await expect(page.getByTestId("kb-sources")).toContainText("handbook.pdf");
+    await expect(page.getByTestId("kb-sources")).toContainText("page 4");
+  });
+
+  test("persists the knowledge toggle with the chat session", async ({ page }) => {
+    await page.goto("/");
+    const toggle = page.getByTestId("knowledge-toggle").first();
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await page.waitForTimeout(500);
+    await page.reload();
+    await expect(page.getByTestId("knowledge-toggle").first()).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
   });
 
   test("saves sessions, switches between them, and restores on reload", async ({
@@ -302,6 +507,108 @@ test.describe("BSAC AI Assistant smoke test", () => {
     await expect(messages.getByText("Delete me")).not.toBeVisible();
   });
 
+  test("searches and renames a chat without losing the manual title", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    const messages = page.getByRole("log", { name: "Chat messages" });
+    const sidebar = page.locator('aside[aria-label="Chats"]');
+    const openSessions = () =>
+      page.getByRole("button", { name: "Toggle chat list" }).click();
+
+    await page
+      .getByRole("textbox", { name: "Chat message" })
+      .fill("Rename this chat");
+    await page.getByRole("button", { name: "Send message" }).click();
+    await expect(messages.getByText("mocked", { exact: true })).toBeVisible({
+      timeout: 15_000,
+    });
+
+    await openSessions();
+    const search = sidebar.getByRole("textbox", {
+      name: "Search chats…",
+    });
+    await search.fill("missing");
+    await expect(
+      sidebar.getByText("No chats match your search."),
+    ).toBeVisible();
+    await search.fill("Rename");
+
+    const sessionItem = sidebar
+      .locator("li")
+      .filter({ hasText: "Rename this chat" });
+    await expect(sessionItem).toBeVisible();
+    await sessionItem.getByRole("button", { name: "Chat actions" }).click();
+    await page.getByRole("menuitem", { name: "Rename" }).click();
+    await page
+      .getByRole("textbox", { name: "Chat name" })
+      .fill("Weekly faculty notes");
+    await page.getByRole("button", { name: "Save name" }).click();
+    await expect(
+      sidebar.getByRole("button", { name: /Weekly faculty notes/ }),
+    ).toBeVisible();
+
+    await page
+      .getByRole("banner")
+      .getByRole("button", { name: "Toggle chat list" })
+      .click();
+
+    await page
+      .getByRole("textbox", { name: "Chat message" })
+      .fill("A follow-up question");
+    await page.getByRole("button", { name: "Send message" }).click();
+    await expect(
+      messages.getByText("mocked", { exact: true }).last(),
+    ).toBeVisible({
+      timeout: 15_000,
+    });
+    await openSessions();
+    await expect(
+      sidebar.getByRole("button", { name: /Weekly faculty notes/ }),
+    ).toBeVisible();
+  });
+
+  test("copies an assistant response and exports a chat as JSON", async ({
+    page,
+  }) => {
+    await page
+      .context()
+      .grantPermissions(["clipboard-read", "clipboard-write"], {
+        origin: "http://127.0.0.1:3100",
+      });
+    await page.goto("/");
+
+    const messages = page.getByRole("log", { name: "Chat messages" });
+    await page
+      .getByRole("textbox", { name: "Chat message" })
+      .fill("Export this chat");
+    await page.getByRole("button", { name: "Send message" }).click();
+    await expect(messages.getByText("mocked", { exact: true })).toBeVisible({
+      timeout: 15_000,
+    });
+
+    const copyButton = page.getByTestId("copy-message");
+    await expect(copyButton).toBeVisible();
+    await copyButton.click();
+    await expect(page.getByText("Copied to clipboard")).toBeVisible();
+
+    await page
+      .getByRole("banner")
+      .getByRole("button", { name: "Toggle chat list" })
+      .click();
+    const sidebar = page.locator('aside[aria-label="Chats"]');
+    const sessionItem = sidebar
+      .locator("li")
+      .filter({ hasText: "Export this chat" });
+    await sessionItem.getByRole("button", { name: "Chat actions" }).click();
+
+    const downloadPromise = page.waitForEvent("download");
+    await page.getByRole("menuitem", { name: "Export as JSON" }).click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toMatch(/export-this-chat\.json$/);
+  });
+
   test("generates a slide preview from the mocked slides API", async ({
     page,
   }) => {
@@ -351,6 +658,71 @@ test.describe("BSAC AI Assistant smoke test", () => {
     expect(download.suggestedFilename()).toBe("test.pptx");
   });
 
+  test("edits, reorders, adds, deletes, regenerates, and restores a slide draft", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    await page.getByRole("button", { name: /Generate PowerPoint/i }).click();
+    await page
+      .getByLabel("Topic *")
+      .fill("Artificial Intelligence in Education");
+    await page.getByRole("button", { name: /Generate slides/i }).click();
+    await expect(page.getByTestId("slide-preview")).toBeVisible();
+
+    await page.getByRole("button", { name: "Edit: Introduction" }).click();
+    await page.getByLabel("Slide title").fill("Edited introduction");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(
+      page.getByRole("heading", { name: "Edited introduction" }),
+    ).toBeVisible();
+
+    await page
+      .getByRole("button", {
+        name: "Move down: Artificial Intelligence in Education",
+      })
+      .click();
+    await expect(
+      page.getByTestId("slide-card").first().getByRole("heading", {
+        name: "Introduction",
+      }),
+    ).toBeVisible();
+
+    await page.getByRole("button", { name: "Add slide" }).click();
+    await page.getByLabel("Slide title").fill("Added slide");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(
+      page.getByRole("heading", { name: "Added slide" }),
+    ).toBeVisible();
+
+    await page.getByRole("button", { name: "Delete: Added slide" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Added slide" }),
+    ).not.toBeVisible();
+
+    await page
+      .getByRole("button", { name: "Edit: Edited introduction" })
+      .click();
+    await page
+      .getByLabel("Regeneration instructions")
+      .fill("Make the slide practical.");
+    await page.getByRole("button", { name: "Regenerate" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Regenerated slide" }),
+    ).toBeVisible();
+
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Close" })
+      .click();
+    await page.getByRole("button", { name: /Generate PowerPoint/i }).click();
+    await expect(page.getByTestId("slide-draft-prompt")).toBeVisible();
+    await page.getByRole("button", { name: "Restore draft" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Regenerated slide" }),
+    ).toBeVisible();
+  });
+
   test("shows a friendly error when the slides API fails", async ({ page }) => {
     await page.unroute("**/api/slides");
     await page.route("**/api/slides", async (route) => {
@@ -376,6 +748,105 @@ test.describe("BSAC AI Assistant smoke test", () => {
     await expect(page.getByTestId("slide-error")).toContainText(
       "The AI service is unavailable right now.",
     );
+  });
+
+  test("protects the knowledge admin and supports upload and delete", async ({
+    page,
+  }) => {
+    let documents: Array<{
+      id: string;
+      filename: string;
+      chunkCount: number;
+      createdAt: number;
+    }> = [];
+    await page.route("**/api/knowledge/admin*", async (route) => {
+      const headers = route.request().headers();
+      if (headers["x-admin-password"] !== "right-password") {
+        await route.fulfill({
+          status: 401,
+          contentType: "application/json",
+          body: JSON.stringify({
+            success: false,
+            error: { code: "UNAUTHORIZED", message: "Wrong password" },
+          }),
+        });
+        return;
+      }
+      if (route.request().method() === "DELETE") {
+        documents = [];
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({ success: true }),
+        });
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ success: true, documents }),
+      });
+    });
+    await page.route("**/api/knowledge/admin/upload", async (route) => {
+      documents = [
+        {
+          id: "doc-1",
+          filename: "manual.txt",
+          chunkCount: 1,
+          createdAt: Date.now(),
+        },
+      ];
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ success: true, documents }),
+      });
+    });
+
+    await page.goto("/admin/knowledge");
+    await page.getByLabel("Admin password").fill("wrong-password");
+    await page.getByRole("button", { name: "Open knowledge base" }).click();
+    await expect(page.getByText("The admin password is incorrect.")).toBeVisible();
+
+    await page.getByLabel("Admin password").fill("right-password");
+    await page.getByRole("button", { name: "Open knowledge base" }).click();
+    await expect(page.getByText("No knowledge-base files yet.")).toBeVisible();
+    await expect
+      .poll(() => page.evaluate(() => sessionStorage.getItem("bsac-knowledge-admin-password")))
+      .toBe("right-password");
+
+    await page.locator('input[type="file"]').setInputFiles({
+      name: "manual.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("A trusted manual"),
+    });
+    await expect(page.getByText("manual.txt")).toBeVisible();
+    await page.getByRole("button", { name: "Delete manual.txt" }).click();
+    await expect(page.getByText("manual.txt")).not.toBeVisible();
+  });
+
+  test("shows the knowledge configuration message when disabled", async ({
+    page,
+  }) => {
+    await page.route("**/api/knowledge/admin*", async (route) => {
+      await route.fulfill({
+        status: 503,
+        contentType: "application/json",
+        body: JSON.stringify({
+          success: false,
+          error: {
+            code: "KNOWLEDGE_NOT_CONFIGURED",
+            message:
+              "Set ADMIN_PASSWORD to a value of at least 8 characters and restart the server.",
+          },
+        }),
+      });
+    });
+
+    await page.goto("/admin/knowledge");
+    await page.getByLabel("Admin password").fill("anything");
+    await page.getByRole("button", { name: "Open knowledge base" }).click();
+    await expect(page.getByText(/ADMIN_PASSWORD/)).toBeVisible();
   });
 
   test("client-side validation rejects a too-short topic", async ({ page }) => {

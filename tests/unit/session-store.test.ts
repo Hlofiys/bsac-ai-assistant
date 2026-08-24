@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { UIMessage } from "ai";
-import { deriveSessionTitle } from "@/lib/sessions/session-store";
+import {
+  deriveSessionTitle,
+  MAX_SESSION_TITLE_LENGTH,
+  normalizeSessionTitle,
+  sessionMatchesQuery,
+} from "@/lib/sessions/session-store";
 
 function userMessage(text: string): UIMessage {
   return {
@@ -52,9 +57,9 @@ describe("deriveSessionTitle", () => {
   });
 
   it("collapses whitespace and trims", () => {
-    expect(
-      deriveSessionTitle([userMessage("  Tell   me\nabout BSAC  ")]),
-    ).toBe("Tell me about BSAC");
+    expect(deriveSessionTitle([userMessage("  Tell   me\nabout BSAC  ")])).toBe(
+      "Tell me about BSAC",
+    );
   });
 
   it("truncates long messages at 50 characters", () => {
@@ -70,5 +75,42 @@ describe("deriveSessionTitle", () => {
       userMessage("Second question"),
     ];
     expect(deriveSessionTitle(messages)).toBe("First question");
+  });
+});
+
+describe("session productivity helpers", () => {
+  it("normalizes and limits manual session titles", () => {
+    expect(normalizeSessionTitle("  A   useful   chat  ")).toBe(
+      "A useful chat",
+    );
+    expect(normalizeSessionTitle(" ")).toBeNull();
+    expect(normalizeSessionTitle("x".repeat(100))).toHaveLength(
+      MAX_SESSION_TITLE_LENGTH,
+    );
+  });
+
+  it("searches session titles, message text, and attachment names", () => {
+    const session = { title: "Faculty meeting" };
+    const messages: UIMessage[] = [
+      {
+        id: "user-1",
+        role: "user",
+        parts: [
+          { type: "text", text: "Prepare the agenda" },
+          {
+            type: "file",
+            filename: "agenda.docx",
+            mediaType:
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            url: "",
+          },
+        ],
+      },
+    ];
+
+    expect(sessionMatchesQuery(session, messages, "faculty")).toBe(true);
+    expect(sessionMatchesQuery(session, messages, "agenda")).toBe(true);
+    expect(sessionMatchesQuery(session, messages, "agenda.docx")).toBe(true);
+    expect(sessionMatchesQuery(session, messages, "library")).toBe(false);
   });
 });

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   getFileExtension,
+  getDataUrlByteSize,
   getSupportedFileType,
   isPdf,
   isDocx,
@@ -47,12 +48,22 @@ describe("file-limits", () => {
   });
 
   it("validates files for upload", () => {
-    expect(isSupportedFile({ name: "a.txt", type: "text/plain", size: 100 })).toBe(true);
-    expect(isSupportedFile({ name: "a.pdf", type: "", size: 100 })).toBe(true);
-    expect(isSupportedFile({ name: "a.png", type: "image/png", size: 100 })).toBe(false);
-    expect(isSupportedFile({ name: "a.txt", type: "text/plain", size: 0 })).toBe(false);
     expect(
-      isSupportedFile({ name: "a.txt", type: "text/plain", size: MAX_FILE_SIZE_BYTES + 1 }),
+      isSupportedFile({ name: "a.txt", type: "text/plain", size: 100 }),
+    ).toBe(true);
+    expect(isSupportedFile({ name: "a.pdf", type: "", size: 100 })).toBe(true);
+    expect(
+      isSupportedFile({ name: "a.png", type: "image/png", size: 100 }),
+    ).toBe(false);
+    expect(
+      isSupportedFile({ name: "a.txt", type: "text/plain", size: 0 }),
+    ).toBe(false);
+    expect(
+      isSupportedFile({
+        name: "a.txt",
+        type: "text/plain",
+        size: MAX_FILE_SIZE_BYTES + 1,
+      }),
     ).toBe(false);
   });
 
@@ -60,5 +71,11 @@ describe("file-limits", () => {
     expect(getFileExtension("File.TXT")).toBe("txt");
     expect(getFileExtension("noext")).toBe("");
     expect(getFileExtension("a.tar.gz")).toBe("gz");
+  });
+
+  it("estimates data URL byte sizes", () => {
+    expect(getDataUrlByteSize("data:text/plain;base64,aGk=")).toBe(2);
+    expect(getDataUrlByteSize("data:text/plain,hello%20world")).toBe(11);
+    expect(getDataUrlByteSize("not-a-data-url")).toBeNull();
   });
 });

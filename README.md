@@ -8,9 +8,12 @@ All AI requests are handled **server-side only** — the DeepSeek API key never 
 
 ## 1. Features
 
-- **Branded AI chat** with streaming responses, stop/retry controls, and keyboard support (Enter to send, Shift+Enter for a new line).
+- **Branded AI chat** with streaming responses, stop/retry controls, keyboard support (Enter to send, Shift+Enter for a new line), response copying, and local chat search/rename/export.
 - **Preset prompt buttons** that insert starter prompts into the chat input.
+- **Russian, English, and Belarusian** interface and response language support.
 - **AI PowerPoint generator** — describe a topic, preview a validated slide outline, and download a branded `.pptx` file.
+- **Document workspace** — attach files to create an editable quiz, action-item list, letter, Markdown/Word export, or document-grounded presentation.
+- **Knowledge base** — administrators can upload reference files and users can enable cited, source-grounded chat answers.
 - **Server-side DeepSeek integration** using the AI SDK's OpenAI-compatible provider. The API key is never exposed to the browser.
 - **Strict runtime validation** with Zod on every API input and on AI-generated JSON.
 - **Standardized JSON error responses**, friendly user-facing error messages, and no leaked stack traces or secrets.
@@ -28,6 +31,7 @@ All AI requests are handled **server-side only** — the DeepSeek API key never 
 | AI         | DeepSeek via `@ai-sdk/openai` + `ai` SDK                 |
 | Validation | Zod                                                      |
 | PowerPoint | pptxgenjs (server-side)                                  |
+| Word export | docx (server-side)                                      |
 | Quality    | ESLint, Prettier, Vitest, Playwright                     |
 | Deploy     | Podman (or Docker), Compose, Caddy                       |
 
@@ -62,6 +66,8 @@ See `.env.example` for all options.
 | `DEEPSEEK_MAX_TOKENS`                              | Max output tokens, default `2048`.                                                   | No           |
 | `DEEPSEEK_TIMEOUT_MS`                              | AI request timeout in ms, default `60000`.                                           | No           |
 | `PIXABAY_API_KEY`                                  | Free stock photos in generated slides (see pixabay.com/api/docs). Empty = no images. | No           |
+| `ADMIN_PASSWORD`                                   | Password for knowledge-base administration, minimum 8 characters.                  | No           |
+| `KNOWLEDGE_DATA_DIR`                               | Server-side knowledge-base index directory, default `./data/knowledge`.            | No           |
 | `APP_NAME` / `APP_SHORT_DESCRIPTION`               | Branding overrides.                                                                  | No           |
 | `BASIC_AUTH_USER`                                  | Caddy Basic Auth username (Docker only).                                             | No           |
 | `BASIC_AUTH_PASSWORD_HASH`                         | Caddy Basic Auth password hash (Docker only).                                        | Yes (Docker) |
@@ -111,6 +117,20 @@ cp .env.example .env
 podman login ghcr.io
 # or: docker login ghcr.io
 ```
+
+The knowledge base is persisted in `./data` through the Compose volume. Create it
+before starting the container and give the application user ownership:
+
+```bash
+mkdir -p data/knowledge
+sudo chown -R 1001:1001 data
+```
+
+Set `ADMIN_PASSWORD` in `.env`, then open **Knowledge base admin** using the small
+shield link in the footer. The password is sent in the `x-admin-password` header
+and stored by the admin page in `sessionStorage` only. If `ADMIN_PASSWORD` is
+unset, the admin API returns a configuration message and the knowledge base
+cannot be managed.
 
 4. Generate a Caddy Basic Auth password hash:
 
@@ -193,6 +213,12 @@ Playwright tests mock `/api/chat`, `/api/slides`, and `/api/pptx`, so they run w
 npx playwright install --with-deps
 ```
 
+When **Knowledge base** is enabled beside the chat presets, answers use the
+indexed files and cite source markers such as `[1]`. The sources card below an
+assistant answer shows the matching filename and PDF page or section. Keep only
+trusted reference material in the index; document text is treated as untrusted
+content and is never allowed to override the assistant instructions.
+
 ## 11. Quality gates
 
 Before a release, run everything:
@@ -253,6 +279,8 @@ The app validates AI output with Zod and retries once before reporting `INVALID_
 - HTTP security headers are set in `next.config.ts`.
 - Rate limiting protects expensive endpoints.
 - Basic Auth protects the deployment in Docker.
+- The knowledge-base data directory is excluded from the image build and should
+  be mounted as a writable volume owned by UID/GID `1001:1001`.
 
 ## License
 

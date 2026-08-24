@@ -79,6 +79,18 @@ describe("pixabay", () => {
     expect(result).toBeNull();
   });
 
+  it("falls back to Russian Pixabay search for Belarusian", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ total: 0, hits: [] }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await searchPixabayImage({ query: "акадэмія", locale: "be" });
+
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain("lang=ru");
+  });
+
   it("returns null when the API responds with an error status", async () => {
     vi.stubGlobal(
       "fetch",

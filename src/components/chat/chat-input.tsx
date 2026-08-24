@@ -8,6 +8,7 @@ import {
   FILE_ACCEPT,
   MAX_FILE_SIZE_BYTES,
   MAX_FILES_PER_MESSAGE,
+  MAX_TOTAL_FILE_SIZE_BYTES,
   isSupportedFile,
 } from "@/lib/files/file-limits";
 import { interpolate } from "@/lib/i18n/dictionaries";
@@ -97,6 +98,16 @@ export const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(
         return;
       }
 
+      const totalBytes = combined.reduce((total, file) => total + file.size, 0);
+      if (totalBytes > MAX_TOTAL_FILE_SIZE_BYTES) {
+        onFileError(
+          interpolate(dict.chat.errors.filesTooLarge, {
+            size: Math.floor(MAX_TOTAL_FILE_SIZE_BYTES / (1024 * 1024)),
+          }),
+        );
+        return;
+      }
+
       onFileError(null);
       onFilesChange(combined);
     }
@@ -149,7 +160,7 @@ export const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(
                 <div
                   key={`${file.name}-${file.size}`}
                   role="listitem"
-                  className="bg-secondary text-secondary-foreground flex items-center gap-1.5 rounded-full py-1 pl-2 pr-1 text-xs"
+                  className="bg-secondary text-secondary-foreground flex items-center gap-1.5 rounded-full py-1 pr-1 pl-2 text-xs"
                 >
                   <FileText className="size-3.5 shrink-0" aria-hidden="true" />
                   <span className="max-w-40 truncate font-medium">
@@ -164,7 +175,7 @@ export const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(
                     aria-label={interpolate(dict.chat.removeFile, {
                       name: file.name,
                     })}
-                    className="text-secondary-foreground/70 hover:text-secondary-foreground focus-visible:ring-ring rounded-full p-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2"
+                    className="text-secondary-foreground/70 hover:text-secondary-foreground focus-visible:ring-ring rounded-full p-0.5 transition-colors focus-visible:ring-2 focus-visible:outline-none"
                   >
                     <X className="size-3.5" aria-hidden="true" />
                   </button>

@@ -12,7 +12,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   output: "standalone",
-  serverExternalPackages: ["pptxgenjs", "unpdf", "mammoth"],
+  serverExternalPackages: ["pptxgenjs", "unpdf", "mammoth", "docx"],
   allowedDevOrigins: ["127.0.0.1", "localhost"],
   images: {
     remotePatterns: [

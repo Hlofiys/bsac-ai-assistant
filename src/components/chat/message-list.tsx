@@ -2,12 +2,40 @@
 
 import { useEffect, useRef } from "react";
 import type { UIMessage } from "ai";
-import { Bot, FileText, User } from "lucide-react";
+import { BookOpen, Bot, Copy, FileText, User } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { toast } from "@/components/ui/toast";
 import { getMessageText } from "@/lib/chat-text";
+import { copyText } from "@/lib/clipboard";
 import { useLocale } from "@/lib/i18n/locale-provider";
 import { MarkdownContent } from "@/components/chat/markdown-content";
+import { interpolate } from "@/lib/i18n/dictionaries";
+
+type KbSource = {
+  filename: string;
+  page?: number;
+  section?: string;
+};
+
+function getKbSources(message: UIMessage): KbSource[] | null {
+  for (const part of message.parts) {
+    if (part.type !== "data-kb-sources") continue;
+    const data = (part as { data?: unknown }).data;
+    if (!Array.isArray(data)) return null;
+    return data.filter((source): source is KbSource => {
+      if (typeof source !== "object" || source === null) return false;
+      const value = source as Record<string, unknown>;
+      return (
+        typeof value.filename === "string" &&
+        (value.page === undefined || typeof value.page === "number") &&
+        (value.section === undefined || typeof value.section === "string")
+      );
+    });
+  }
+  return null;
+}
 
 type MessageListProps = {
   messages: UIMessage[];
@@ -17,6 +45,15 @@ type MessageListProps = {
 export function MessageList({ messages, isLoading }: MessageListProps) {
   const { dict } = useLocale();
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  async function handleCopy(text: string) {
+    try {
+      await copyText(text);
+      toast.add({ type: "success", title: dict.chat.copied });
+    } catch {
+      toast.add({ type: "error", title: dict.chat.copyFailed });
+    }
+  }
 
   useEffect(() => {
     const node = scrollRef.current;
@@ -37,6 +74,7 @@ export function MessageList({ messages, isLoading }: MessageListProps) {
         {messages.map((message) => {
           const isUser = message.role === "user";
           const text = getMessageText(message);
+          const kbSources = isUser ? null : getKbSources(message);
           const fileParts = message.parts.filter(
             (part): part is Extract<typeof part, { type: "file" }> =>
               part.type === "file",
@@ -94,7 +132,75 @@ export function MessageList({ messages, isLoading }: MessageListProps) {
                 {isUser ? (
                   <p className="break-words whitespace-pre-wrap">{text}</p>
                 ) : (
-                  <MarkdownContent text={text} />
+                  <>
+                    <MarkdownContent text={text} />
+                    {kbSources ? (
+                      <div
+                        className="border-border/70 bg-background/50 mt-3 rounded-lg border p-2.5"
+                        data-testid="kb-sources"
+                      >
+                        <div className="text-muted-foreground mb-1.5 flex items-center gap-1.5 text-xs font-semibold">
+                          <BookOpen className="size-3.5" aria-hidden="true" />
+                          {dict.knowledge.sources}
+                        </div>
+                        {kbSources.length > 0 ? (
+                          <ol className="space-y-1 text-xs">
+                            {kbSources.map((source, index) => (
+                              <li
+                                key={`${source.filename}-${source.page ?? source.section ?? "source"}-${index}`}
+                                className="text-muted-foreground flex gap-2"
+                              >
+                                <span className="text-foreground font-medium">
+                                  [{index + 1}]
+                                </span>
+                                <span className="min-w-0">
+                                  <span className="font-medium">
+                                    {source.filename}
+                                  </span>
+                                  {source.page ? (
+                                    <span>
+                                      {" "}
+                                      {interpolate(dict.knowledge.sourcePage, {
+                                        page: source.page,
+                                      })}
+                                    </span>
+                                  ) : null}
+                                  {source.section ? (
+                                    <span>
+                                      {source.page ? ", " : " "}
+                                      {interpolate(dict.knowledge.sourceSection, {
+                                        section: source.section,
+                                      })}
+                                    </span>
+                                  ) : null}
+                                </span>
+                              </li>
+                            ))}
+                          </ol>
+                        ) : (
+                          <p className="text-muted-foreground text-xs">
+                            {dict.knowledge.noSources}
+                          </p>
+                        )}
+                      </div>
+                    ) : null}
+                    {text.trim() ? (
+                      <div className="mt-2 flex justify-end">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-xs"
+                          onClick={() => void handleCopy(text)}
+                          aria-label={dict.chat.copy}
+                          title={dict.chat.copy}
+                          data-testid="copy-message"
+                          className="text-muted-foreground hover:text-foreground"
+                        >
+                          <Copy aria-hidden="true" />
+                        </Button>
+                      </div>
+                    ) : null}
+                  </>
                 )}
               </div>
             </div>

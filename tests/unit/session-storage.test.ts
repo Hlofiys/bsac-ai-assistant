@@ -55,6 +55,32 @@ describe("createSessionStorage", () => {
     expect(all[0]!.title).toBe("Updated title");
   });
 
+  it("does not persist attachment data URLs", async () => {
+    const storage = createSessionStorage();
+    const session = makeSession({
+      messages: [
+        {
+          id: "user-1",
+          role: "user",
+          parts: [
+            {
+              type: "file",
+              filename: "notes.txt",
+              mediaType: "text/plain",
+              url: "data:text/plain;base64,c2Vuc2l0aXZl",
+            },
+          ],
+        },
+      ],
+    });
+
+    await storage.putSession(session);
+
+    const all = await storage.listSessions();
+    const filePart = all[0]?.messages[0]?.parts[0];
+    expect(filePart).toMatchObject({ filename: "notes.txt", url: "" });
+  });
+
   it("deletes a session", async () => {
     const storage = createSessionStorage();
     const session = makeSession();
