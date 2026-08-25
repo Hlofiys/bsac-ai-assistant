@@ -8,12 +8,16 @@ All AI requests are handled **server-side only** — the DeepSeek API key never 
 
 ## 1. Features
 
+- **Branded home page** — a landing page with quick links to the AI chat, the prompt library, and AI services.
+- **Prompt library** — ready-made prompts organized by category with search; a click opens the chat with the prompt inserted into the input. Prompts are managed by administrators.
+- **AI services page** — short descriptions and links to useful external AI services.
 - **Branded AI chat** with streaming responses, stop/retry controls, keyboard support (Enter to send, Shift+Enter for a new line), response copying, and local chat search/rename/export.
 - **Preset prompt buttons** that insert starter prompts into the chat input.
 - **Russian, English, and Belarusian** interface and response language support.
 - **AI PowerPoint generator** — describe a topic, preview a validated slide outline, and download a branded `.pptx` file.
 - **Document workspace** — attach files to create an editable quiz, action-item list, letter, Markdown/Word export, or document-grounded presentation.
 - **Knowledge base** — administrators can upload reference files and users can enable cited, source-grounded chat answers.
+- **Prompt management** — administrators can add, edit, and delete library prompts (with categories and language targeting) from the admin page.
 - **Server-side DeepSeek integration** using the AI SDK's OpenAI-compatible provider. The API key is never exposed to the browser.
 - **Strict runtime validation** with Zod on every API input and on AI-generated JSON.
 - **Standardized JSON error responses**, friendly user-facing error messages, and no leaked stack traces or secrets.
@@ -66,8 +70,9 @@ See `.env.example` for all options.
 | `DEEPSEEK_MAX_TOKENS`                              | Max output tokens, default `2048`.                                                   | No           |
 | `DEEPSEEK_TIMEOUT_MS`                              | AI request timeout in ms, default `60000`.                                           | No           |
 | `PIXABAY_API_KEY`                                  | Free stock photos in generated slides (see pixabay.com/api/docs). Empty = no images. | No           |
-| `ADMIN_PASSWORD`                                   | Password for knowledge-base administration, minimum 8 characters.                  | No           |
+| `ADMIN_PASSWORD`                                   | Password for knowledge-base and prompt-library administration, minimum 8 characters. | No           |
 | `KNOWLEDGE_DATA_DIR`                               | Server-side knowledge-base index directory, default `./data/knowledge`.            | No           |
+| `PROMPTS_DATA_DIR`                                 | Server-side prompt-library index directory, default `./data/prompts`.             | No           |
 | `APP_NAME` / `APP_SHORT_DESCRIPTION`               | Branding overrides.                                                                  | No           |
 | `BASIC_AUTH_USER`                                  | Caddy Basic Auth username (Docker only).                                             | No           |
 | `BASIC_AUTH_PASSWORD_HASH`                         | Caddy Basic Auth password hash (Docker only).                                        | Yes (Docker) |

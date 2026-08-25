@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import type { UIMessage } from "ai";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
@@ -17,34 +18,140 @@ import { useChatSessions } from "@/lib/sessions/session-store";
 
 type ChatPanelProps = {
   onPresentationFromDocuments?: (files: File[]) => void;
+  initialPrompt?: string;
+};
+
+type PendingChatState = {
+  input: string;
+  files: File[];
 };
 
 export function ChatPanel({
   onPresentationFromDocuments,
+  initialPrompt,
 }: ChatPanelProps = {}) {
   const { activeSessionId, loaded, getSessionMessages } = useChatSessions();
+  const pendingRef = React.useRef<PendingChatState>({ input: "", files: [] });
 
-  if (!loaded || !activeSessionId) return null;
+  React.useEffect(() => {
+    if (loaded && activeSessionId) {
+      pendingRef.current = { input: "", files: [] };
+    }
+  }, [activeSessionId, loaded]);
+
+  if (!loaded || !activeSessionId) {
+    return (
+      <ChatPanelFallback
+        pendingRef={pendingRef}
+        initialPrompt={initialPrompt}
+        onPresentationFromDocuments={onPresentationFromDocuments}
+      />
+    );
+  }
 
   return (
     <ChatPanelInner
       key={activeSessionId}
       sessionId={activeSessionId}
       initialMessages={getSessionMessages(activeSessionId)}
+      initialPrompt={initialPrompt}
+      pendingRef={pendingRef}
       onPresentationFromDocuments={onPresentationFromDocuments}
     />
+  );
+}
+
+function ChatPanelFallback({
+  pendingRef,
+  initialPrompt,
+  onPresentationFromDocuments,
+}: {
+  pendingRef: React.RefObject<PendingChatState>;
+  initialPrompt?: string;
+  onPresentationFromDocuments?: (files: File[]) => void;
+}) {
+  const [input, setInput] = React.useState(() => initialPrompt ?? "");
+  const [files, setFiles] = React.useState<File[]>([]);
+  const [fileError, setFileError] = React.useState<string | null>(null);
+
+  function handleInputChange(value: string) {
+    pendingRef.current.input = value;
+    setInput(value);
+  }
+
+  function handleFilesChange(next: File[]) {
+    pendingRef.current.files = next;
+    setFiles(next);
+  }
+
+  function handlePresetSelect(prompt: string) {
+    const next = input.trim() ? `${input.trim()}\n\n${prompt}` : prompt;
+    pendingRef.current.input = next;
+    setInput(next);
+  }
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      <MessageList messages={[]} isLoading={false} />
+
+      {fileError ? (
+        <div
+          role="alert"
+          className="border-destructive/30 bg-destructive/10 mx-auto mb-2 flex w-full max-w-3xl items-center gap-3 rounded-lg border px-4 py-3"
+        >
+          <AlertCircle className="text-destructive size-4 shrink-0" />
+          <p className="text-destructive flex-1 text-sm">{fileError}</p>
+        </div>
+      ) : null}
+
+      <div className="mx-auto w-full max-w-3xl px-4 pt-2 pb-2">
+        {files.length > 0 ? (
+          <DocumentTools
+            files={files}
+            onClose={() => {
+              setFiles([]);
+              pendingRef.current.files = [];
+              setFileError(null);
+            }}
+            onPresentation={onPresentationFromDocuments}
+            isStreaming={false}
+          />
+        ) : null}
+        <div className="min-w-0">
+          <div className="hidden md:block">
+            <PresetPrompts onSelect={handlePresetSelect} />
+          </div>
+        </div>
+      </div>
+
+      <ChatInput
+        value={input}
+        onChange={handleInputChange}
+        onSubmit={() => undefined}
+        onStop={() => undefined}
+        files={files}
+        onFilesChange={handleFilesChange}
+        onFileError={setFileError}
+        isStreaming={false}
+        canSubmit={false}
+      />
+    </div>
   );
 }
 
 type ChatPanelInnerProps = {
   sessionId: string;
   initialMessages: UIMessage[];
+  initialPrompt?: string;
+  pendingRef: React.RefObject<PendingChatState>;
   onPresentationFromDocuments?: (files: File[]) => void;
 };
 
 function ChatPanelInner({
   sessionId,
   initialMessages,
+  initialPrompt,
+  pendingRef,
   onPresentationFromDocuments,
 }: ChatPanelInnerProps) {
   const { dict, locale } = useLocale();
@@ -101,11 +208,40 @@ function ChatPanelInner({
     messages: initialMessages,
   });
 
-  const [input, setInput] = React.useState("");
+  const router = useRouter();
+  const consumedPromptRef = React.useRef<string | undefined>(undefined);
+  const pendingHandledRef = React.useRef(false);
+  const [input, setInput] = React.useState(() => initialPrompt ?? "");
   const [files, setFiles] = React.useState<File[]>([]);
   const [fileError, setFileError] = React.useState<string | null>(null);
   const [presetsOpen, setPresetsOpen] = React.useState(false);
   const textareaRef = React.useRef<HTMLTextAreaElement>(null);
+
+  React.useEffect(() => {
+    if (pendingHandledRef.current) return;
+    pendingHandledRef.current = true;
+    const pending = pendingRef.current;
+    if (pending.input) {
+      setInput((current) => current || pending.input);
+    }
+    if (pending.files.length > 0) {
+      setFiles(pending.files);
+    }
+  }, [pendingRef]);
+
+  React.useEffect(() => {
+    if (!initialPrompt || consumedPromptRef.current === initialPrompt) return;
+    consumedPromptRef.current = initialPrompt;
+    setInput((prev) => {
+      if (prev === initialPrompt) return prev;
+      return prev.trim() ? `${prev.trim()}\n\n${initialPrompt}` : initialPrompt;
+    });
+    textareaRef.current?.focus();
+    const timer = window.setTimeout(() => {
+      router.replace("/chat", { scroll: false });
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [initialPrompt, router]);
 
   React.useEffect(() => {
     updateSessionMessages(sessionId, messages);

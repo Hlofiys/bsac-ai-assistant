@@ -115,28 +115,11 @@ function notify() {
   }
 }
 
-let saveTimer: ReturnType<typeof setTimeout> | null = null;
-const dirtyIds = new Set<string>();
-
-function scheduleSave(id: string) {
-  dirtyIds.add(id);
-  if (saveTimer) return;
-  saveTimer = setTimeout(() => {
-    saveTimer = null;
-    void flushSave();
-  }, 400);
-}
-
-async function flushSave() {
-  for (const id of dirtyIds) {
-    const meta = sessions.find((session) => session.id === id);
-    if (!meta) continue;
-    await storage.putSession({
-      ...meta,
-      messages: messagesById.get(id) ?? [],
-    });
-  }
-  dirtyIds.clear();
+function persistSession(session: ChatSessionMeta) {
+  void storage.putSession({
+    ...session,
+    messages: messagesById.get(session.id) ?? [],
+  });
 }
 
 function ensureActiveSession() {
@@ -181,25 +164,39 @@ function load(): Promise<void> | null {
   loadPromise = (async () => {
     try {
       const all = await storage.listSessions();
+      const withMessages = all.filter(
+        (session) => session.messages.length > 0,
+      );
+      for (const session of all) {
+        if (session.messages.length === 0) {
+          void storage.deleteSession(session.id);
+        }
+      }
       sessions = sortByUpdatedAt(
-        all.map(({ id, title, titleManuallySet, knowledgeEnabled, createdAt, updatedAt }) => ({
-          id,
-          title,
-          titleManuallySet,
-          knowledgeEnabled,
-          createdAt,
-          updatedAt,
-        })),
+        withMessages.map(
+          ({ id, title, titleManuallySet, knowledgeEnabled, createdAt, updatedAt }) => ({
+            id,
+            title,
+            titleManuallySet,
+            knowledgeEnabled,
+            createdAt,
+            updatedAt,
+          }),
+        ),
       );
       messagesById = new Map(
-        all.map((session) => [session.id, session.messages]),
+        withMessages.map((session) => [session.id, session.messages]),
       );
     } catch {
       sessions = [];
       messagesById = new Map();
     }
     loaded = true;
-    ensureActiveSession();
+    if (sessions.length > 0) {
+      createSession();
+    } else {
+      ensureActiveSession();
+    }
     notify();
   })();
   return loadPromise;
@@ -247,7 +244,7 @@ function renameSession(id: string, title: string): boolean {
     ...sessions.slice(index + 1),
   ]);
   notify();
-  scheduleSave(id);
+  persistSession(session);
   return true;
 }
 
@@ -260,7 +257,6 @@ function searchSessions(query: string): ChatSessionMeta[] {
 function deleteSession(id: string) {
   sessions = sessions.filter((session) => session.id !== id);
   messagesById.delete(id);
-  dirtyIds.delete(id);
   void storage.deleteSession(id);
   if (activeSessionId === id) {
     activeSessionId = null;
@@ -289,7 +285,7 @@ function updateSessionMessages(id: string, nextMessages: UIMessage[]) {
     ...sessions.slice(index + 1),
   ]);
   notify();
-  scheduleSave(id);
+  persistSession(session);
 }
 
 function setKnowledgeEnabled(id: string, enabled: boolean) {
@@ -308,7 +304,7 @@ function setKnowledgeEnabled(id: string, enabled: boolean) {
     ...sessions.slice(index + 1),
   ]);
   notify();
-  scheduleSave(id);
+  persistSession(session);
 }
 
 export function SessionProvider({ children }: { children: React.ReactNode }) {
@@ -320,18 +316,6 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
   React.useEffect(() => {
     void load();
-  }, []);
-
-  React.useEffect(() => {
-    const handlePageHide = () => {
-      if (saveTimer) {
-        clearTimeout(saveTimer);
-        saveTimer = null;
-        void flushSave();
-      }
-    };
-    window.addEventListener("pagehide", handlePageHide);
-    return () => window.removeEventListener("pagehide", handlePageHide);
   }, []);
 
   const value = React.useMemo<SessionContextValue>(

@@ -1,10 +1,12 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { BrandingHeader } from "@/components/branding-header";
 import { BrandingFooter } from "@/components/branding-footer";
 import { ChatPanel } from "@/components/chat/chat-panel";
+import { PageNav } from "@/components/page-nav";
 import { SessionsSidebar } from "@/components/chat/sessions-sidebar";
 import { SlideGeneratorDialog } from "@/components/slides/slide-generator-dialog";
 import { useLocale } from "@/lib/i18n/locale-provider";
@@ -12,30 +14,55 @@ import { useLocale } from "@/lib/i18n/locale-provider";
 type ChatLayoutProps = {
   envAppName?: string | null;
   envShortDescription?: string | null;
+  initialPrompt?: string;
+  initialSidebarOpen?: boolean;
 };
 
 export function ChatLayout({
   envAppName,
   envShortDescription,
+  initialPrompt,
+  initialSidebarOpen = false,
 }: ChatLayoutProps = {}) {
   const { dict } = useLocale();
+  const router = useRouter();
   const [desktopSidebarOpen, setDesktopSidebarOpen] = React.useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = React.useState(false);
-  const [isMobile, setIsMobile] = React.useState(false);
+  const [isMobile, setIsMobile] = React.useState(
+    () => typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches,
+  );
   const [presentationOpen, setPresentationOpen] = React.useState(false);
   const [presentationFiles, setPresentationFiles] = React.useState<File[]>([]);
 
+  const consumedSidebarRef = React.useRef(false);
+  React.useEffect(() => {
+    if (!initialSidebarOpen || consumedSidebarRef.current) return;
+    const timer = window.setTimeout(() => {
+      if (isMobile) {
+        setMobileSidebarOpen(true);
+      } else {
+        setDesktopSidebarOpen(true);
+      }
+      consumedSidebarRef.current = true;
+      router.replace("/chat", { scroll: false });
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [initialSidebarOpen, isMobile, router]);
+
   React.useEffect(() => {
     const query = window.matchMedia("(max-width: 767px)");
-    const update = () => {
+    const handleChange = () => {
       const matches = query.matches;
-      setIsMobile(matches);
-      setDesktopSidebarOpen(false);
-      setMobileSidebarOpen(false);
+      setIsMobile((prev) => {
+        if (prev !== matches) {
+          setDesktopSidebarOpen(false);
+          setMobileSidebarOpen(false);
+        }
+        return matches;
+      });
     };
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
+    query.addEventListener("change", handleChange);
+    return () => query.removeEventListener("change", handleChange);
   }, []);
 
   const sessionsOpen = isMobile ? mobileSidebarOpen : desktopSidebarOpen;
@@ -67,8 +94,11 @@ export function ChatLayout({
         sessionsOpen={sessionsOpen}
       />
 
+      <PageNav />
+
       <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <ChatPanel
+          initialPrompt={initialPrompt}
           onPresentationFromDocuments={handlePresentationFromDocuments}
         />
 

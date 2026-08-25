@@ -17,7 +17,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "DEEPSEEK_API_KEY=test-key-next PORT=3100 npm run dev",
+    command:
+      "DEEPSEEK_API_KEY=test-key-next PORT=3100 PROMPTS_DATA_DIR=./tests/fixtures/prompts npm run dev",
     url: "http://127.0.0.1:3100/api/health",
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

@@ -111,7 +111,7 @@ test.describe("BSAC AI Assistant smoke test", () => {
   test("shows the branded header, presets, and chat input", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/chat");
 
     const sidebar = page.locator('aside[aria-label="Chats"]');
 
@@ -145,7 +145,7 @@ test.describe("BSAC AI Assistant smoke test", () => {
   });
 
   test("toggles the desktop sidebar from the header", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/chat");
 
     const sidebar = page.locator('aside[aria-label="Chats"]');
     const toggle = page
@@ -167,7 +167,7 @@ test.describe("BSAC AI Assistant smoke test", () => {
   });
 
   test("remembers the selected theme after reload", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/chat");
 
     await page.getByRole("button", { name: "Toggle theme" }).click();
     await page.getByRole("menuitem", { name: "Dark" }).click();
@@ -182,7 +182,7 @@ test.describe("BSAC AI Assistant smoke test", () => {
   });
 
   test("switches the interface to Belarusian", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/chat");
 
     await page.getByRole("button", { name: "Change language" }).click();
     await page.getByRole("menuitem", { name: "Беларуская" }).click();
@@ -198,7 +198,7 @@ test.describe("BSAC AI Assistant smoke test", () => {
 
   test("opens the mobile sidebar for starting a chat", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/");
+    await page.goto("/chat");
 
     const toggle = page.getByRole("button", { name: "Toggle chat list" });
     const drawer = page.getByRole("dialog");
@@ -213,7 +213,7 @@ test.describe("BSAC AI Assistant smoke test", () => {
   });
 
   test("inserts a preset prompt into the chat input", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/chat");
 
     await page.getByRole("button", { name: /Summarize text/i }).click();
 
@@ -245,7 +245,7 @@ test.describe("BSAC AI Assistant smoke test", () => {
         }),
       });
     });
-    await page.goto("/");
+    await page.goto("/chat");
     await page.locator('input[type="file"]').setInputFiles({
       name: "manual.txt",
       mimeType: "text/plain",
@@ -287,7 +287,7 @@ test.describe("BSAC AI Assistant smoke test", () => {
         body: Buffer.from("PK\x03\x04mock-docx-content"),
       });
     });
-    await page.goto("/");
+    await page.goto("/chat");
     await page.locator('input[type="file"]').setInputFiles({
       name: "notes.txt",
       mimeType: "text/plain",
@@ -316,7 +316,7 @@ test.describe("BSAC AI Assistant smoke test", () => {
         body: JSON.stringify({ success: true, deck: SAMPLE_DECK }),
       });
     });
-    await page.goto("/");
+    await page.goto("/chat");
     await page.locator('input[type="file"]').setInputFiles({
       name: "source.txt",
       mimeType: "text/plain",
@@ -335,7 +335,7 @@ test.describe("BSAC AI Assistant smoke test", () => {
   test("sends a message and renders the mocked assistant reply", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/chat");
 
     await page
       .getByRole("textbox", { name: "Chat message" })
@@ -390,7 +390,7 @@ test.describe("BSAC AI Assistant smoke test", () => {
       });
     });
 
-    await page.goto("/");
+    await page.goto("/chat");
     await page.getByTestId("knowledge-toggle").first().click();
     await page.getByRole("textbox", { name: "Chat message" }).fill("policy");
     await page.getByRole("button", { name: "Send message" }).click();
@@ -400,13 +400,37 @@ test.describe("BSAC AI Assistant smoke test", () => {
     await expect(page.getByTestId("kb-sources")).toContainText("page 4");
   });
 
-  test("persists the knowledge toggle with the chat session", async ({ page }) => {
-    await page.goto("/");
+  test("starts a fresh chat on reload and keeps per-session toggles", async ({
+    page,
+  }) => {
+    await page.goto("/chat");
     const toggle = page.getByTestId("knowledge-toggle").first();
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-pressed", "true");
-    await page.waitForTimeout(500);
+
+    await page
+      .getByRole("textbox", { name: "Chat message" })
+      .fill("Knowledge session");
+    await page.getByRole("button", { name: "Send message" }).click();
+    await expect(
+      page
+        .getByRole("log", { name: "Chat messages" })
+        .getByText("mocked", { exact: true }),
+    ).toBeVisible({ timeout: 15_000 });
+
     await page.reload();
+    await expect(
+      page.getByRole("textbox", { name: "Chat message" }),
+    ).toHaveValue("");
+    await expect(
+      page.getByTestId("knowledge-toggle").first(),
+    ).toHaveAttribute("aria-pressed", "false");
+
+    await page.getByRole("button", { name: "Toggle chat list" }).click();
+    await page
+      .locator('aside[aria-label="Chats"]')
+      .getByRole("button", { name: /Knowledge session/ })
+      .click();
     await expect(page.getByTestId("knowledge-toggle").first()).toHaveAttribute(
       "aria-pressed",
       "true",
@@ -416,7 +440,7 @@ test.describe("BSAC AI Assistant smoke test", () => {
   test("saves sessions, switches between them, and restores on reload", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/chat");
 
     const messages = page.getByRole("log", { name: "Chat messages" });
     const sidebar = page.locator('aside[aria-label="Chats"]');
@@ -475,7 +499,7 @@ test.describe("BSAC AI Assistant smoke test", () => {
   });
 
   test("deletes a session from the sidebar", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/chat");
 
     const messages = page.getByRole("log", { name: "Chat messages" });
     const sidebar = page.locator('aside[aria-label="Chats"]');
@@ -510,7 +534,7 @@ test.describe("BSAC AI Assistant smoke test", () => {
   test("searches and renames a chat without losing the manual title", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/chat");
 
     const messages = page.getByRole("log", { name: "Chat messages" });
     const sidebar = page.locator('aside[aria-label="Chats"]');
@@ -577,7 +601,7 @@ test.describe("BSAC AI Assistant smoke test", () => {
       .grantPermissions(["clipboard-read", "clipboard-write"], {
         origin: "http://127.0.0.1:3100",
       });
-    await page.goto("/");
+    await page.goto("/chat");
 
     const messages = page.getByRole("log", { name: "Chat messages" });
     await page
@@ -612,7 +636,7 @@ test.describe("BSAC AI Assistant smoke test", () => {
   test("generates a slide preview from the mocked slides API", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/chat");
 
     await page.getByRole("button", { name: /Generate PowerPoint/i }).click();
 
@@ -641,7 +665,7 @@ test.describe("BSAC AI Assistant smoke test", () => {
   });
 
   test("downloads a pptx from the mocked pptx API", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/chat");
 
     await page.getByRole("button", { name: /Generate PowerPoint/i }).click();
     await page
@@ -661,7 +685,7 @@ test.describe("BSAC AI Assistant smoke test", () => {
   test("edits, reorders, adds, deletes, regenerates, and restores a slide draft", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/chat");
 
     await page.getByRole("button", { name: /Generate PowerPoint/i }).click();
     await page
@@ -739,7 +763,7 @@ test.describe("BSAC AI Assistant smoke test", () => {
       });
     });
 
-    await page.goto("/");
+    await page.goto("/chat");
 
     await page.getByRole("button", { name: /Generate PowerPoint/i }).click();
     await page.getByLabel("Topic *").fill("Robotics in classrooms");
@@ -850,7 +874,7 @@ test.describe("BSAC AI Assistant smoke test", () => {
   });
 
   test("client-side validation rejects a too-short topic", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/chat");
 
     await page.getByRole("button", { name: /Generate PowerPoint/i }).click();
     await page.getByLabel("Topic *").fill("AI");
@@ -859,5 +883,201 @@ test.describe("BSAC AI Assistant smoke test", () => {
     await expect(page.getByTestId("slide-field-error")).toContainText(
       "Topic must be at least 3 characters.",
     );
+  });
+
+  test("shows the home page and navigates to the chat", async ({ page }) => {
+    await page.goto("/");
+
+    await expect(
+      page.getByRole("link", { name: "AI Chat" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Prompt library" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "AI services" }),
+    ).toBeVisible();
+
+    await page.getByRole("link", { name: "AI Chat" }).click();
+    await expect(
+      page.getByRole("textbox", { name: "Chat message" }),
+    ).toBeVisible();
+  });
+
+  test("shows the AI services page with a DeepSeek link", async ({ page }) => {
+    await page.goto("/services");
+
+    await expect(
+      page.getByRole("heading", { name: "AI services" }),
+    ).toBeVisible();
+
+    const link = page.getByRole("link", { name: "Open DeepSeek" });
+    await expect(link).toHaveAttribute("href", "https://www.deepseek.com");
+    await expect(link).toHaveAttribute("target", "_blank");
+  });
+
+  test("navigates between app sections from the page nav", async ({
+    page,
+  }) => {
+    await page.goto("/chat");
+
+    await page
+      .getByRole("navigation")
+      .getByRole("link", { name: "Prompt library" })
+      .click();
+    await expect(
+      page.getByRole("heading", { name: "Prompt library" }),
+    ).toBeVisible();
+
+    await page
+      .getByRole("navigation")
+      .getByRole("link", { name: "AI services" })
+      .click();
+    await expect(
+      page.getByRole("heading", { name: "AI services" }),
+    ).toBeVisible();
+
+    await page
+      .getByRole("navigation")
+      .getByRole("link", { name: "AI Chat" })
+      .click();
+    await expect(
+      page.getByRole("textbox", { name: "Chat message" }),
+    ).toBeVisible();
+  });
+
+  test("opens the chat history from the library page", async ({ page }) => {
+    await page.goto("/prompts");
+
+    await expect(
+      page
+        .getByRole("banner")
+        .getByRole("button", { name: "Toggle chat list" }),
+    ).toBeVisible();
+
+    await page
+      .getByRole("banner")
+      .getByRole("button", { name: "Toggle chat list" })
+      .click();
+
+    await expect(
+      page.getByRole("textbox", { name: "Chat message" }),
+    ).toBeVisible();
+    await expect(page.locator('aside[aria-label="Chats"]')).toBeVisible();
+  });
+
+  test("searches the prompt library and inserts a prompt into the chat", async ({
+    page,
+  }) => {
+    await page.goto("/prompts");
+    await expect(
+      page.getByRole("heading", { name: "Prompt library" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Use prompt: Summarize meeting" }),
+    ).toBeVisible();
+
+    const search = page.getByRole("searchbox", { name: "Search prompts…" });
+    await search.fill("slogan");
+    await expect(
+      page.getByRole("button", { name: "Use prompt: Write a slogan" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Use prompt: Summarize meeting" }),
+    ).not.toBeVisible();
+
+    await search.fill("");
+    await page.getByRole("button", { name: "Marketing", exact: true }).click();
+    await expect(
+      page.getByRole("button", { name: "Use prompt: Write a slogan" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Use prompt: Analyze numbers" }),
+    ).not.toBeVisible();
+
+    await page.getByRole("button", { name: "Use prompt: Write a slogan" }).click();
+    await expect(
+      page.getByRole("textbox", { name: "Chat message" }),
+    ).toHaveValue("Write five slogans for a telecom company.");
+  });
+
+  test("manages library prompts in the admin panel", async ({ page }) => {
+    let prompts: Array<Record<string, unknown>> = [];
+    await page.route("**/api/prompts/admin*", async (route) => {
+      const headers = route.request().headers();
+      if (headers["x-admin-password"] !== "right-password") {
+        await route.fulfill({
+          status: 401,
+          contentType: "application/json",
+          body: JSON.stringify({
+            success: false,
+            error: { code: "UNAUTHORIZED", message: "Wrong password" },
+          }),
+        });
+        return;
+      }
+      if (route.request().method() === "DELETE") {
+        prompts = [];
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({ success: true }),
+        });
+        return;
+      }
+      if (route.request().method() === "POST") {
+        const body = JSON.parse(route.request().postData() ?? "{}") as {
+          title: string;
+          category: string;
+          prompt: string;
+        };
+        prompts = [
+          {
+            id: "p-new",
+            title: body.title,
+            category: body.category,
+            prompt: body.prompt,
+            description: "",
+            locale: undefined,
+            createdAt: Date.now(),
+            updatedAt: Date.now(),
+          },
+        ];
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({ success: true, prompts }),
+        });
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ success: true, prompts }),
+      });
+    });
+
+    await page.goto("/admin/knowledge");
+    await page.getByRole("tab", { name: "Prompts" }).click();
+    await page.getByLabel("Admin password").fill("right-password");
+    await page.getByRole("button", { name: "Open knowledge base" }).click();
+    await expect(
+      page.getByText("No prompts yet. Add the first one!"),
+    ).toBeVisible();
+
+    await page.getByRole("button", { name: "Add prompt" }).click();
+    await page.getByTestId("prompt-title-input").fill("Weekly plan");
+    await page.getByTestId("prompt-category-input").fill("Marketing");
+    await page.getByTestId("prompt-text-input").fill("Create a weekly plan.");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByText("Weekly plan", { exact: true })).toBeVisible();
+
+    await page.getByRole("button", { name: "Delete Weekly plan" }).click();
+    await page
+      .getByRole("dialog")
+      .last()
+      .getByRole("button", { name: "Delete", exact: true })
+      .click();
+    await expect(page.getByText("Weekly plan")).not.toBeVisible();
   });
 });

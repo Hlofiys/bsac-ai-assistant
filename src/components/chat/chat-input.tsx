@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, useEffect, useRef, useState } from "react";
+import { forwardRef, useRef, useState } from "react";
 import { FileText, Paperclip, SendHorizonal, Square, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -24,6 +24,7 @@ type ChatInputProps = {
   onFileError: (error: string | null) => void;
   isStreaming: boolean;
   canSubmit: boolean;
+  disabled?: boolean;
 };
 
 function formatFileSize(bytes: number): string {
@@ -44,21 +45,13 @@ export const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(
       onFileError,
       isStreaming,
       canSubmit,
+      disabled = false,
     },
     ref,
   ) {
     const { dict } = useLocale();
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [isDragging, setIsDragging] = useState(false);
-    const [isMobile, setIsMobile] = useState(false);
-
-    useEffect(() => {
-      const query = window.matchMedia("(max-width: 767px)");
-      const update = () => setIsMobile(query.matches);
-      update();
-      query.addEventListener("change", update);
-      return () => query.removeEventListener("change", update);
-    }, []);
 
     function validateAndAdd(newFiles: File[]) {
       if (newFiles.length === 0) return;
@@ -206,7 +199,7 @@ export const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(
               type="button"
               variant="ghost"
               size="icon"
-              disabled={isStreaming}
+              disabled={disabled || isStreaming}
               onClick={() => fileInputRef.current?.click()}
               aria-label={dict.chat.attach}
               title={dict.chat.attach}
@@ -220,11 +213,8 @@ export const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(
               value={value}
               onChange={(event) => onChange(event.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder={
-                isMobile
-                  ? dict.chat.inputPlaceholderMobile
-                  : dict.chat.inputPlaceholder
-              }
+              disabled={disabled}
+              placeholder={dict.chat.inputPlaceholder}
               aria-label={dict.chat.inputLabel}
               rows={1}
               autoFocus
@@ -247,7 +237,7 @@ export const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(
               <Button
                 type="submit"
                 size="icon"
-                disabled={!canSubmit}
+                disabled={disabled || !canSubmit}
                 aria-label={dict.chat.send}
                 title={dict.chat.send}
                 className="shrink-0"

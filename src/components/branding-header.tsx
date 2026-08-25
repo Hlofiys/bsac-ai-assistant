@@ -14,6 +14,7 @@ type BrandingHeaderProps = {
   envShortDescription?: string | null;
   onToggleSessions?: () => void;
   sessionsOpen?: boolean;
+  showKnowledgeToggle?: boolean;
 };
 
 export function BrandingHeader({
@@ -21,6 +22,7 @@ export function BrandingHeader({
   envShortDescription,
   onToggleSessions,
   sessionsOpen = false,
+  showKnowledgeToggle = true,
 }: BrandingHeaderProps = {}) {
   const { dict, locale } = useLocale();
   const { activeSessionId, sessions, setKnowledgeEnabled } = useChatSessions();
@@ -61,10 +63,11 @@ export function BrandingHeader({
           ) : null}
         </div>
 
-        {activeSessionId ? (
+        {showKnowledgeToggle ? (
           <Button
             variant={knowledgeEnabled ? "secondary" : "ghost"}
             size="icon"
+            disabled={!activeSessionId}
             aria-label={
               knowledgeEnabled ? dict.knowledge.enabled : dict.knowledge.toggle
             }
@@ -72,9 +75,11 @@ export function BrandingHeader({
             title={
               knowledgeEnabled ? dict.knowledge.enabled : dict.knowledge.toggle
             }
-            onClick={() =>
-              setKnowledgeEnabled(activeSessionId, !knowledgeEnabled)
-            }
+            onClick={() => {
+              if (activeSessionId) {
+                setKnowledgeEnabled(activeSessionId, !knowledgeEnabled);
+              }
+            }}
             data-testid="knowledge-toggle"
             className="shrink-0"
           >

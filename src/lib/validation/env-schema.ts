@@ -22,9 +22,13 @@ export const serverEnvSchema = z.object({
       typeof value === "string" && value.trim().length === 0
         ? undefined
         : value,
-    z.string().min(8, "ADMIN_PASSWORD must be at least 8 characters").optional(),
+    z
+      .string()
+      .min(8, "ADMIN_PASSWORD must be at least 8 characters")
+      .optional(),
   ),
   KNOWLEDGE_DATA_DIR: z.string().trim().min(1).default("./data/knowledge"),
+  PROMPTS_DATA_DIR: z.string().trim().min(1).default("./data/prompts"),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
@@ -37,6 +41,7 @@ const SECRET_FIELD_NAMES = [
   "PIXABAY_API_KEY",
   "ADMIN_PASSWORD",
   "KNOWLEDGE_DATA_DIR",
+  "PROMPTS_DATA_DIR",
 ];
 
 /**

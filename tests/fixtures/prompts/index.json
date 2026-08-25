@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "prompts": [
+    {
+      "id": "p1",
+      "title": "Summarize meeting",
+      "prompt": "Please summarize the following meeting notes:\n\n",
+      "description": "Condense notes into key points",
+      "category": "General",
+      "locale": "en",
+      "createdAt": 1,
+      "updatedAt": 2
+    },
+    {
+      "id": "p2",
+      "title": "Write a slogan",
+      "prompt": "Write five slogans for a telecom company.",
+      "category": "Marketing",
+      "locale": "en",
+      "createdAt": 1,
+      "updatedAt": 2
+    },
+    {
+      "id": "p3",
+      "title": "Analyze numbers",
+      "prompt": "Analyze these numbers:",
+      "category": "Analytics",
+      "locale": "en",
+      "createdAt": 1,
+      "updatedAt": 2
+    }
+  ]
+}
