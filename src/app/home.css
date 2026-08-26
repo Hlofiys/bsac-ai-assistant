@@ -57,10 +57,14 @@
   max-width: 72%;
   margin: 0;
   padding: 2rem 0;
-  font-size: 3rem;
+  font-size: 1.75rem;
   font-weight: 700;
-  line-height: 4rem;
+  line-height: 2.2rem;
   color: #151515;
+}
+
+.home__title-line {
+  display: block;
 }
 
 .home__main {
@@ -122,12 +126,12 @@
   flex: 1;
   margin: 0;
   padding: 2.2rem 0 2.2rem 2rem;
-  font-size: 3rem;
+  font-size: 1.875rem;
   font-weight: 400;
   line-height: 1.2;
   color: #151515;
-  text-align: justify;
-  text-align-last: justify;
+  text-align: left;
+  text-align-last: left;
 }
 
 .home__highlight {
@@ -163,6 +167,10 @@
     padding: 0;
     font-size: 2.2rem;
     line-height: 2.8rem;
+  }
+
+  .home__highlight {
+    white-space: normal;
   }
 
   .home__footer-row {

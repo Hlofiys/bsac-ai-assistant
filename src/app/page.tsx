@@ -27,13 +27,15 @@ export default function HomePage() {
             />
           </Link>
           <p className="home__title">
-            {dict.home.titleBefore}{" "}
-            <span className="home__highlight home__highlight--light">
-              {dict.home.titleHighlightLight}
-            </span>{" "}
-            {dict.home.titleAfter}{" "}
-            <span className="home__highlight home__highlight--dark">
-              {dict.home.titleHighlightDark}
+            <span className="home__title-line">{dict.home.titleBefore}</span>
+            <span className="home__title-line">
+              <span className="home__highlight home__highlight--light">
+                {dict.home.titleHighlightLight}
+              </span>{" "}
+              {dict.home.titleAfter}{" "}
+              <span className="home__highlight home__highlight--dark">
+                {dict.home.titleHighlightDark}
+              </span>
             </span>
           </p>
         </div>
