@@ -206,14 +206,156 @@ export const en = {
     deepseek: {
       name: "DeepSeek",
       description:
-        "A powerful open-weight language model by DeepSeek AI. It powers this assistant's chat, documents, and slide generation.",
+        "Search, analysis and summarization of information from different sources; work with files (PDF, Word, Excel, PowerPoint, TXT); writing and editing texts, translations; programming; personal assistant: planning, help with learning.",
       url: "https://www.deepseek.com",
     },
-    niheAi: {
-      name: "AI Technologies in Education and Research",
+    gigachat: {
+      name: "GigaChat",
       description:
-        "A collection of AI systems and AI-based services for staff of higher education institutions, with recommendations on using AI in education and scientific research by the National Institute for Higher Education.",
-      url: "https://nihe.by/index.php/ru/teh-ii",
+        "Search, analysis and summarization of information; writing and editing texts, translations; personal assistant: planning, help with learning.",
+      url: "https://giga.chat",
+    },
+    copilot: {
+      name: "Microsoft Copilot",
+      description:
+        "Search, analysis and summarization of information; work with files; writing and editing texts, translations; programming; personal assistant; analysis and generation of images.",
+      url: "https://copilot.microsoft.com",
+    },
+    qwen: {
+      name: "Qwen",
+      description:
+        "Search, analysis and summarization of information; work with files; writing and editing texts, translations; programming; personal assistant; work with images, audio and video.",
+      url: "https://chat.qwen.ai",
+    },
+    yandexgpt: {
+      name: "YandexGPT",
+      description:
+        "Search, analysis and summarization of information; writing and editing texts, translations; programming; personal assistant. Interaction through the Alisa AI assistant.",
+      url: "https://alice.yandex.ru",
+    },
+    chatpdf: {
+      name: "ChatPDF",
+      description:
+        "Search for scientific publications, upload PDF articles and answer questions about their content; text extraction, summarization, translation and comparison of documents; creating and editing presentations.",
+      url: "https://www.chatpdf.com",
+    },
+    elicit: {
+      name: "Elicit",
+      description:
+        "Search for scientific publications, answer questions about their content, extract and structure information, summarize, combine and generalize data from different sources.",
+      url: "https://elicit.org",
+    },
+    magicschool: {
+      name: "Magic School",
+      description:
+        "Over 80 AI tools for teachers and learners: creating educational content, planning learning activities, learner support, document summarization, translations and more.",
+      url: "https://www.magicschool.ai",
+    },
+    fusionbrain: {
+      name: "Fusion Brain",
+      description:
+        "Creating and editing images from text descriptions; creating videos from text descriptions.",
+      url: "https://fusionbrain.ai",
+    },
+    leonardo: {
+      name: "Leonardo.AI",
+      description:
+        "Creating and editing images from text descriptions; creating videos from text descriptions.",
+      url: "https://app.leonardo.ai",
+    },
+    shedevrum: {
+      name: "Шедеврум",
+      description:
+        "Creating and editing images from text descriptions; creating videos from text descriptions.",
+      url: "https://shedevrum.ai",
+    },
+    freetts: {
+      name: "FreeTTS",
+      description: "Converting text into audio speech.",
+      url: "https://freetts.ru",
+    },
+    soundtype: {
+      name: "SoundType AI",
+      description:
+        "Converting audio and video files (including YouTube videos) into text; editing and translating transcribed text, creating summaries.",
+      url: "https://soundtype.ai/ru",
+    },
+    suno: {
+      name: "Suno",
+      description:
+        "Creating musical compositions (instrumental or with vocals) based on text descriptions.",
+      url: "https://suno.com",
+    },
+    ttsopenai: {
+      name: "Text To Speech OpenAI",
+      description:
+        "Converting text and files (PDF, Word, Excel, PowerPoint, TXT, HTML, EPUB and others) into audio speech.",
+      url: "https://ttsopenai.com",
+    },
+    huggingchat: {
+      name: "Hugging Chat",
+      description:
+        "12 available AI models (Llama, Qwen, DeepSeek, Gemma, Mistral, Phi and others); a large set of AI assistants and tools.",
+      url: "https://huggingface.co/chat/",
+    },
+    merlin: {
+      name: "Merlin AI",
+      description:
+        "About 20 AI models; free access to Gemini 2.5, Grok 3, GPT-4.1, DeepSeek R1/V3, Claude 3.5 Sonnet and others.",
+      url: "https://www.getmerlin.in",
+    },
+    monica: {
+      name: "Monica",
+      description:
+        "About 30 AI models (GPT-4.1 mini, Claude 3.5 Haiku, Gemini 2.5 Flash, DeepSeek V3, Llama 3.3, Qwen 3 and others); a large set of AI tools.",
+      url: "https://monica.im/ru/home",
+    },
+    perplexity: {
+      name: "Perplexity",
+      description:
+        "Free access to Sonar and R1 1776, Claude 3.7 Sonnet, GPT-4.1, o4-mini, Gemini 2.5 Pro, Grok 3.",
+      url: "https://www.perplexity.ai",
+    },
+    youcom: {
+      name: "You.com",
+      description:
+        "Over 20 AI models and agents (GPT-4o mini, Grok 2, Qwen 2.5, Gemini 2.0 Flash, Llama 4 and others).",
+      url: "https://you.com",
+    },
+    canva: {
+      name: "Canva",
+      description:
+        "Creating infographics, presentations, posters, brochures, postcards, collages, logos, banners, videos, websites and more.",
+      url: "https://www.canva.com",
+    },
+    clipchamp: {
+      name: "Clipchamp",
+      description:
+        "Creating and editing videos, screen and camera recording, synthesized voiceover, automatic subtitles.",
+      url: "https://clipchamp.com",
+    },
+    flyvi: {
+      name: "Flyvi",
+      description:
+        "Creating infographics, presentations, posters, brochures, postcards, collages, logos, banners and more.",
+      url: "https://flyvi.io",
+    },
+    infogram: {
+      name: "Infogram",
+      description:
+        "Creating infographics, dashboards, presentations, posters and more.",
+      url: "https://infogram.com",
+    },
+    preceden: {
+      name: "Preceden",
+      description: "Creating timelines.",
+      url: "https://www.preceden.com",
+    },
+    supa: {
+      name: "Supa",
+      description:
+        "Creating infographics, presentations, posters, brochures, postcards, collages, logos, banners, videos, websites and more.",
+      url: "https://supa.ru",
     },
   },
   promptAdmin: {
@@ -574,14 +716,156 @@ export const ru = {
     deepseek: {
       name: "DeepSeek",
       description:
-        "Мощная языковая модель с открытыми весами от DeepSeek AI. Она обеспечивает работу чата, документов и презентаций этого ассистента.",
+        "Поиск, анализ и обобщение информации из разных источников; работа с файлами (PDF, Word, Excel, PowerPoint, TXT); написание и редактирование текстов, переводы; программирование; персональный помощник: планирование, помощь в обучении.",
       url: "https://www.deepseek.com",
     },
-    niheAi: {
-      name: "Технологии искусственного интеллекта в образовательном процессе и научных исследованиях",
+    gigachat: {
+      name: "GigaChat",
       description:
-        "Коллекция систем ИИ и сервисов на основе ИИ для сотрудников учреждений высшего образования и дополнительного образования взрослых. Рекомендации по использованию ИИ в образовательном процессе и научных исследованиях от Республиканского института высшей школы.",
-      url: "https://nihe.by/index.php/ru/teh-ii",
+        "Поиск, анализ и обобщение информации; написание и редактирование текстов, переводы; персональный помощник: планирование, помощь в обучении.",
+      url: "https://giga.chat",
+    },
+    copilot: {
+      name: "Microsoft Copilot",
+      description:
+        "Поиск, анализ и обобщение информации; работа с файлами; написание и редактирование текстов, переводы; программирование; персональный помощник; анализ и создание изображений.",
+      url: "https://copilot.microsoft.com",
+    },
+    qwen: {
+      name: "Qwen",
+      description:
+        "Поиск, анализ и обобщение информации; работа с файлами; написание и редактирование текстов, переводы; программирование; персональный помощник; работа с изображениями, звуком и видео.",
+      url: "https://chat.qwen.ai",
+    },
+    yandexgpt: {
+      name: "YandexGPT",
+      description:
+        "Поиск, анализ и обобщение информации; написание и редактирование текстов, переводы; программирование; персональный помощник. Взаимодействие через AI-ассистента Алису.",
+      url: "https://alice.yandex.ru",
+    },
+    chatpdf: {
+      name: "ChatPDF",
+      description:
+        "Поиск научных публикаций, загрузка PDF-статей и ответы на вопросы по их содержанию; извлечение текста, реферирование, перевод и сравнение документов; создание и редактирование презентаций.",
+      url: "https://www.chatpdf.com",
+    },
+    elicit: {
+      name: "Elicit",
+      description:
+        "Поиск научных публикаций, ответы на вопросы по их содержанию, извлечение и структурирование информации, реферирование, объединение и обобщение данных из разных источников.",
+      url: "https://elicit.org",
+    },
+    magicschool: {
+      name: "Magic School",
+      description:
+        "Более 80 ИИ-инструментов для преподавателей и обучающихся: создание образовательного контента, планирование учебной деятельности, поддержка обучающихся, реферирование документов, переводы и пр.",
+      url: "https://www.magicschool.ai",
+    },
+    fusionbrain: {
+      name: "Fusion Brain",
+      description:
+        "Создание и редактирование изображений по текстовым описаниям; создание видео по текстовым описаниям.",
+      url: "https://fusionbrain.ai",
+    },
+    leonardo: {
+      name: "Leonardo.AI",
+      description:
+        "Создание и редактирование изображений по текстовым описаниям; создание видео по текстовым описаниям.",
+      url: "https://app.leonardo.ai",
+    },
+    shedevrum: {
+      name: "Шедеврум",
+      description:
+        "Создание и редактирование изображений по текстовым описаниям; создание видео по текстовым описаниям.",
+      url: "https://shedevrum.ai",
+    },
+    freetts: {
+      name: "FreeTTS",
+      description: "Преобразование текста в аудиоречь.",
+      url: "https://freetts.ru",
+    },
+    soundtype: {
+      name: "SoundType AI",
+      description:
+        "Преобразование аудио- и видеофайлов (включая видео YouTube) в текст; редактирование и перевод транскрибированного текста, создание резюме.",
+      url: "https://soundtype.ai/ru",
+    },
+    suno: {
+      name: "Suno",
+      description:
+        "Создание музыкальных композиций (инструментальных или с вокалом) на основе текстовых описаний.",
+      url: "https://suno.com",
+    },
+    ttsopenai: {
+      name: "Text To Speech OpenAI",
+      description:
+        "Преобразование текста и файлов (PDF, Word, Excel, PowerPoint, TXT, HTML, EPUB и др.) в аудиоречь.",
+      url: "https://ttsopenai.com",
+    },
+    huggingchat: {
+      name: "Hugging Chat",
+      description:
+        "12 доступных ИИ-моделей (Llama, Qwen, DeepSeek, Gemma, Mistral, Phi и др.); большой набор ИИ-помощников и инструментов.",
+      url: "https://huggingface.co/chat/",
+    },
+    merlin: {
+      name: "Merlin AI",
+      description:
+        "Около 20 ИИ-моделей; для бесплатного применения доступны Gemini 2.5, Grok 3, GPT-4.1, DeepSeek R1/V3, Claude 3.5 Sonnet и др.",
+      url: "https://www.getmerlin.in",
+    },
+    monica: {
+      name: "Monica",
+      description:
+        "Около 30 ИИ-моделей (GPT-4.1 mini, Claude 3.5 Haiku, Gemini 2.5 Flash, DeepSeek V3, Llama 3.3, Qwen 3 и др.); большой набор ИИ-инструментов.",
+      url: "https://monica.im/ru/home",
+    },
+    perplexity: {
+      name: "Perplexity",
+      description:
+        "Для бесплатного применения доступны Sonar и R1 1776, Claude 3.7 Sonnet, GPT-4.1, o4-mini, Gemini 2.5 Pro, Grok 3.",
+      url: "https://www.perplexity.ai",
+    },
+    youcom: {
+      name: "You.com",
+      description:
+        "Более 20 ИИ-моделей и агентов (GPT-4o mini, Grok 2, Qwen 2.5, Gemini 2.0 Flash, Llama 4 и др.).",
+      url: "https://you.com",
+    },
+    canva: {
+      name: "Canva",
+      description:
+        "Создание инфографики, презентаций, плакатов, буклетов, открыток, коллажей, логотипов, баннеров, видео, сайтов и пр.",
+      url: "https://www.canva.com",
+    },
+    clipchamp: {
+      name: "Clipchamp",
+      description:
+        "Создание и редактирование видео, запись экрана и камеры, синтезированное озвучивание, автоматическое добавление субтитров.",
+      url: "https://clipchamp.com",
+    },
+    flyvi: {
+      name: "Flyvi",
+      description:
+        "Создание инфографики, презентаций, плакатов, буклетов, открыток, коллажей, логотипов, баннеров и пр.",
+      url: "https://flyvi.io",
+    },
+    infogram: {
+      name: "Infogram",
+      description:
+        "Создание инфографики, дашбордов, презентаций, постеров и пр.",
+      url: "https://infogram.com",
+    },
+    preceden: {
+      name: "Preceden",
+      description: "Создание временных шкал.",
+      url: "https://www.preceden.com",
+    },
+    supa: {
+      name: "Supa",
+      description:
+        "Создание инфографики, презентаций, плакатов, буклетов, открыток, коллажей, логотипов, баннеров, видео, сайтов и пр.",
+      url: "https://supa.ru",
     },
   },
   promptAdmin: {
@@ -946,14 +1230,156 @@ export const be = {
     deepseek: {
       name: "DeepSeek",
       description:
-        "Магутная моўная мадэль з адкрытымі вагамі ад DeepSeek AI. Яна забяспечвае працу чата, дакументаў і прэзентацый гэтага асістэнта.",
+        "Пошук, аналіз і абагульненне інфармацыі з розных крыніц; праца з файламі (PDF, Word, Excel, PowerPoint, TXT); напісанне і рэдагаванне тэкстаў, пераклады; праграмаванне; персанальны памочнік: планаванне, дапамога ў навучанні.",
       url: "https://www.deepseek.com",
     },
-    niheAi: {
-      name: "Тэхналогіі штучнага інтэлекту ў адукацыйным працэсе і навуковых даследаваннях",
+    gigachat: {
+      name: "GigaChat",
       description:
-        "Калекцыя сістэм ІІ і сэрвісаў на аснове ІІ для супрацоўнікаў устаноў вышэйшай адукацыі і дадатковай адукацыі дарослых. Рэкамендацыі па выкарыстанні ІІ ў адукацыйным працэсе і навуковых даследаваннях ад Рэспубліканскага інстытута вышэйшай школы.",
-      url: "https://nihe.by/index.php/ru/teh-ii",
+        "Пошук, аналіз і абагульненне інфармацыі; напісанне і рэдагаванне тэкстаў, пераклады; персанальны памочнік: планаванне, дапамога ў навучанні.",
+      url: "https://giga.chat",
+    },
+    copilot: {
+      name: "Microsoft Copilot",
+      description:
+        "Пошук, аналіз і абагульненне інфармацыі; праца з файламі; напісанне і рэдагаванне тэкстаў, пераклады; праграмаванне; персанальны памочнік; аналіз і стварэнне малюнкаў.",
+      url: "https://copilot.microsoft.com",
+    },
+    qwen: {
+      name: "Qwen",
+      description:
+        "Пошук, аналіз і абагульненне інфармацыі; праца з файламі; напісанне і рэдагаванне тэкстаў, пераклады; праграмаванне; персанальны памочнік; праца з малюнкамі, гукам і відэа.",
+      url: "https://chat.qwen.ai",
+    },
+    yandexgpt: {
+      name: "YandexGPT",
+      description:
+        "Пошук, аналіз і абагульненне інфармацыі; напісанне і рэдагаванне тэкстаў, пераклады; праграмаванне; персанальны памочнік. Узаемадзеянне праз AI-асістэнта Алісу.",
+      url: "https://alice.yandex.ru",
+    },
+    chatpdf: {
+      name: "ChatPDF",
+      description:
+        "Пошук навуковых публікацый, загрузка PDF-артыкулаў і адказы на пытанні па іх змесце; выманне тэксту, рэфераванне, пераклад і параўнанне дакументаў; стварэнне і рэдагаванне прэзентацый.",
+      url: "https://www.chatpdf.com",
+    },
+    elicit: {
+      name: "Elicit",
+      description:
+        "Пошук навуковых публікацый, адказы на пытанні па іх змесце, выманне і структураванне інфармацыі, рэфераванне, аб'яднанне і абагульненне даных з розных крыніц.",
+      url: "https://elicit.org",
+    },
+    magicschool: {
+      name: "Magic School",
+      description:
+        "Больш за 80 ІІ-інструментаў для выкладчыкаў і навучэнцаў: стварэнне адукацыйнага кантэнту, планаванне навучальнай дзейнасці, падтрымка навучэнцаў, рэфераванне дакументаў, пераклады і інш.",
+      url: "https://www.magicschool.ai",
+    },
+    fusionbrain: {
+      name: "Fusion Brain",
+      description:
+        "Стварэнне і рэдагаванне малюнкаў па тэкставых апісаннях; стварэнне відэа па тэкставых апісаннях.",
+      url: "https://fusionbrain.ai",
+    },
+    leonardo: {
+      name: "Leonardo.AI",
+      description:
+        "Стварэнне і рэдагаванне малюнкаў па тэкставых апісаннях; стварэнне відэа па тэкставых апісаннях.",
+      url: "https://app.leonardo.ai",
+    },
+    shedevrum: {
+      name: "Шедеврум",
+      description:
+        "Стварэнне і рэдагаванне малюнкаў па тэкставых апісаннях; стварэнне відэа па тэкставых апісаннях.",
+      url: "https://shedevrum.ai",
+    },
+    freetts: {
+      name: "FreeTTS",
+      description: "Пераўтварэнне тэксту ў аўдыярэч.",
+      url: "https://freetts.ru",
+    },
+    soundtype: {
+      name: "SoundType AI",
+      description:
+        "Пераўтварэнне аўдыё- і відэафайлаў (у тым ліку відэа YouTube) у тэкст; рэдагаванне і пераклад транскрыбаванага тэксту, стварэнне рэзюмэ.",
+      url: "https://soundtype.ai/ru",
+    },
+    suno: {
+      name: "Suno",
+      description:
+        "Стварэнне музычных кампазіцый (інструментальных або з вакалам) на аснове тэкставых апісанняў.",
+      url: "https://suno.com",
+    },
+    ttsopenai: {
+      name: "Text To Speech OpenAI",
+      description:
+        "Пераўтварэнне тэксту і файлаў (PDF, Word, Excel, PowerPoint, TXT, HTML, EPUB і інш.) у аўдыярэч.",
+      url: "https://ttsopenai.com",
+    },
+    huggingchat: {
+      name: "Hugging Chat",
+      description:
+        "12 даступных ІІ-мадэляў (Llama, Qwen, DeepSeek, Gemma, Mistral, Phi і інш.); вялікі набор ІІ-памочнікаў і інструментаў.",
+      url: "https://huggingface.co/chat/",
+    },
+    merlin: {
+      name: "Merlin AI",
+      description:
+        "Каля 20 ІІ-мадэляў; для бясплатнага выкарыстання даступныя Gemini 2.5, Grok 3, GPT-4.1, DeepSeek R1/V3, Claude 3.5 Sonnet і інш.",
+      url: "https://www.getmerlin.in",
+    },
+    monica: {
+      name: "Monica",
+      description:
+        "Каля 30 ІІ-мадэляў (GPT-4.1 mini, Claude 3.5 Haiku, Gemini 2.5 Flash, DeepSeek V3, Llama 3.3, Qwen 3 і інш.); вялікі набор ІІ-інструментаў.",
+      url: "https://monica.im/ru/home",
+    },
+    perplexity: {
+      name: "Perplexity",
+      description:
+        "Для бясплатнага выкарыстання даступныя Sonar і R1 1776, Claude 3.7 Sonnet, GPT-4.1, o4-mini, Gemini 2.5 Pro, Grok 3.",
+      url: "https://www.perplexity.ai",
+    },
+    youcom: {
+      name: "You.com",
+      description:
+        "Больш за 20 ІІ-мадэляў і агентаў (GPT-4o mini, Grok 2, Qwen 2.5, Gemini 2.0 Flash, Llama 4 і інш.).",
+      url: "https://you.com",
+    },
+    canva: {
+      name: "Canva",
+      description:
+        "Стварэнне інфаграфікі, прэзентацый, плакатаў, буклетаў, паштовак, калажаў, лагатыпаў, банэраў, відэа, сайтаў і інш.",
+      url: "https://www.canva.com",
+    },
+    clipchamp: {
+      name: "Clipchamp",
+      description:
+        "Стварэнне і рэдагаванне відэа, запіс экрана і камеры, сінтэзаванае азвучванне, аўтаматычныя субцітры.",
+      url: "https://clipchamp.com",
+    },
+    flyvi: {
+      name: "Flyvi",
+      description:
+        "Стварэнне інфаграфікі, прэзентацый, плакатаў, буклетаў, паштовак, калажаў, лагатыпаў, банэраў і інш.",
+      url: "https://flyvi.io",
+    },
+    infogram: {
+      name: "Infogram",
+      description:
+        "Стварэнне інфаграфікі, дашбордаў, прэзентацый, постэраў і інш.",
+      url: "https://infogram.com",
+    },
+    preceden: {
+      name: "Preceden",
+      description: "Стварэнне часавых шкал.",
+      url: "https://www.preceden.com",
+    },
+    supa: {
+      name: "Supa",
+      description:
+        "Стварэнне інфаграфікі, прэзентацый, плакатаў, буклетаў, паштовак, калажаў, лагатыпаў, банэраў, відэа, сайтаў і інш.",
+      url: "https://supa.ru",
     },
   },
   promptAdmin: {

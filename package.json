@@ -14,6 +14,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "smoke:deepseek": "node scripts/smoke-deepseek.mjs",
+    "ingest:books": "node scripts/ingest-books.mjs",
     "compose:up": "podman compose pull && podman compose up -d",
     "compose:down": "podman compose down",
     "compose:logs": "podman compose logs -f",
