@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef } from "react";
 import type { UIMessage } from "ai";
 import { BookOpen, Bot, Copy, FileText, User } from "lucide-react";
@@ -9,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { getMessageText } from "@/lib/chat-text";
 import { copyText } from "@/lib/clipboard";
+import { getBranding } from "@/lib/branding";
 import { useLocale } from "@/lib/i18n/locale-provider";
 import { MarkdownContent } from "@/components/chat/markdown-content";
 import { interpolate } from "@/lib/i18n/dictionaries";
@@ -43,8 +45,11 @@ type MessageListProps = {
 };
 
 export function MessageList({ messages, isLoading }: MessageListProps) {
-  const { dict } = useLocale();
+  const { dict, locale } = useLocale();
   const scrollRef = useRef<HTMLDivElement>(null);
+  const logoAlt = interpolate(dict.logoAlt, {
+    appName: getBranding(locale).appName,
+  });
 
   async function handleCopy(text: string) {
     try {
@@ -71,6 +76,22 @@ export function MessageList({ messages, isLoading }: MessageListProps) {
       aria-live="polite"
     >
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
+        {messages.length === 0 && !isLoading ? (
+          <div className="flex flex-col items-center gap-4 py-14 text-center">
+            <Image
+              src="/home/logo-lab.webp"
+              alt={logoAlt}
+              width={120}
+              height={120}
+              priority
+              className="h-24 w-24"
+            />
+            <p className="text-muted-foreground max-w-sm text-sm">
+              {dict.chat.emptyHint}
+            </p>
+          </div>
+        ) : null}
+
         {messages.map((message) => {
           const isUser = message.role === "user";
           const text = getMessageText(message);

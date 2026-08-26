@@ -2,13 +2,6 @@
 
 import { ExternalLink, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { interpolate } from "@/lib/i18n/dictionaries";
 import { useLocale } from "@/lib/i18n/locale-provider";
 
@@ -46,37 +39,60 @@ export function ServicesContent() {
         </div>
       </div>
 
-      <ul className="grid gap-3 sm:grid-cols-2" data-testid="services-list">
-        {services.map((service) => (
-          <li key={service.key}>
-            <a
-              href={service.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={interpolate(dict.services.open, {
-                name: service.name,
-              })}
-              className="focus-visible:ring-ring block rounded-xl transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
-            >
-              <Card className="hover:bg-muted/50 transition-colors">
-                <CardHeader className="flex-row items-center justify-between gap-3">
-                  <CardTitle className="flex items-center gap-2">
+      <div className="ring-foreground/10 overflow-x-auto rounded-xl ring-1">
+        <table className="w-full text-sm" data-testid="services-list">
+          <thead>
+            <tr className="border-border/70 border-b text-left">
+              <th className="text-muted-foreground px-4 py-3 font-medium whitespace-nowrap">
+                {dict.services.nameLabel}
+              </th>
+              <th className="text-muted-foreground px-4 py-3 font-medium">
+                {dict.services.descriptionLabel}
+              </th>
+              <th className="text-muted-foreground px-4 py-3 font-medium whitespace-nowrap">
+                {dict.services.visit}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {services.map((service) => (
+              <tr
+                key={service.key}
+                className="border-border/70 hover:bg-muted/50 border-b transition-colors last:border-0"
+              >
+                <td className="px-4 py-3 align-top font-medium">
+                  <span className="flex items-center gap-2">
                     {service.name}
-                    <Badge variant="secondary">AI</Badge>
-                  </CardTitle>
-                  <ExternalLink
-                    className="text-muted-foreground size-4 shrink-0"
-                    aria-hidden="true"
-                  />
-                </CardHeader>
-                <CardContent>
-                  <CardDescription>{service.description}</CardDescription>
-                </CardContent>
-              </Card>
-            </a>
-          </li>
-        ))}
-      </ul>
+                    <Badge variant="secondary" className="shrink-0">
+                      AI
+                    </Badge>
+                  </span>
+                </td>
+                <td className="text-muted-foreground px-4 py-3 align-top">
+                  {service.description}
+                </td>
+                <td className="px-4 py-3 align-top">
+                  <a
+                    href={service.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={interpolate(dict.services.open, {
+                      name: service.name,
+                    })}
+                    className="text-primary focus-visible:ring-ring inline-flex items-center gap-1.5 rounded font-medium transition-colors hover:underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+                  >
+                    {dict.services.visit}
+                    <ExternalLink
+                      className="size-3.5 shrink-0"
+                      aria-hidden="true"
+                    />
+                  </a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

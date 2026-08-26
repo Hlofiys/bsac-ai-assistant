@@ -67,6 +67,7 @@ export const en = {
     copy: "Copy response",
     copied: "Copied to clipboard",
     copyFailed: "Could not copy to clipboard.",
+    emptyHint: "How can I help you today?",
     errors: {
       rateLimited: "You are sending too many requests. Please wait a moment.",
       serviceUnavailable: "The AI service is unavailable right now.",
@@ -200,6 +201,8 @@ export const en = {
     description: "Useful AI services and tools to help you work and study.",
     open: "Open {name}",
     visit: "Visit website",
+    nameLabel: "Service",
+    descriptionLabel: "Description",
     deepseek: {
       name: "DeepSeek",
       description:
@@ -434,6 +437,7 @@ export const ru = {
     copy: "Скопировать ответ",
     copied: "Скопировано в буфер обмена",
     copyFailed: "Не удалось скопировать в буфер обмена.",
+    emptyHint: "Чем я могу вам помочь?",
     errors: {
       rateLimited: "Вы отправляете слишком много запросов. Подождите немного.",
       serviceUnavailable: "Сейчас ИИ-сервис недоступен.",
@@ -565,6 +569,8 @@ export const ru = {
     description: "Полезные ИИ-сервисы и инструменты для работы и учёбы.",
     open: "Открыть {name}",
     visit: "Перейти на сайт",
+    nameLabel: "Сервис",
+    descriptionLabel: "Описание",
     deepseek: {
       name: "DeepSeek",
       description:
@@ -803,6 +809,7 @@ export const be = {
     copy: "Скапіяваць адказ",
     copied: "Скапіявана ў буфер абмену",
     copyFailed: "Не ўдалося скапіяваць у буфер абмену.",
+    emptyHint: "Чым я магу вам дапамагчы?",
     errors: {
       rateLimited: "Вы адпраўляеце занадта шмат запытаў. Пачакайце крыху.",
       serviceUnavailable: "Цяпер сэрвіс ІІ недаступны.",
@@ -934,6 +941,8 @@ export const be = {
     description: "Карысныя ІІ-сэрвісы і інструменты для працы і вучобы.",
     open: "Адкрыць {name}",
     visit: "Перайсці на сайт",
+    nameLabel: "Сэрвіс",
+    descriptionLabel: "Апісанне",
     deepseek: {
       name: "DeepSeek",
       description:

@@ -19,7 +19,7 @@ export default function HomePage() {
         <div className="home__wrapper home__header-row">
           <Link href="/" className="home__logo" aria-label={logoAlt}>
             <Image
-              src="/home/logo-lab.png"
+              src="/home/logo-lab.webp"
               alt=""
               width={120}
               height={120}
@@ -43,7 +43,7 @@ export default function HomePage() {
         <div className="home__buttons">
           <Link href="/chat" className="home__button">
             <Image
-              src="/home/chat.png"
+              src="/home/chat.webp"
               alt={dict.home.chatAlt}
               width={1024}
               height={299}
@@ -52,7 +52,7 @@ export default function HomePage() {
           </Link>
           <Link href="/prompts" className="home__button">
             <Image
-              src="/home/prompts.png"
+              src="/home/prompts.webp"
               alt={dict.home.promptsAlt}
               width={1024}
               height={299}
@@ -60,7 +60,7 @@ export default function HomePage() {
           </Link>
           <Link href="/services" className="home__button">
             <Image
-              src="/home/AI-services.png"
+              src="/home/AI-services.webp"
               alt={dict.home.servicesAlt}
               width={1024}
               height={299}
@@ -78,7 +78,7 @@ export default function HomePage() {
             className="home__footer-link"
           >
             <Image
-              src="/home/logo-academy.png"
+              src="/home/logo-academy.webp"
               alt="БГАС"
               width={80}
               height={80}
