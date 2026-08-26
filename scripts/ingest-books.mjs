@@ -24,34 +24,6 @@ const BOOKS_DIR = path.resolve(process.argv[2] ?? "books");
 const DATA_DIR = path.resolve(process.argv[3] ?? "data/knowledge");
 const INDEX_PATH = path.join(DATA_DIR, "index.json");
 
-/** Books without a text layer are skipped. */
-const SKIP = new Set([
-  "1621410357_marketing_bozhuk-s_-kovalik-l_-i-dr__2012-448s.pdf",
-]);
-
-/** Clean display names for the mangled Cyrillic filenames. */
-const TITLES = {
-  "¼áα¬ÑΓ¿¡ú.pdf":
-    "Основы маркетинга — Р.А. Лизакова (Гомельский ГТУ им. П.О. Сухого)",
-  "â. é. ÇßΓαáΓ«óá «ß¡«óδ ¼áα¬ÑΓ¿¡úá.pdf":
-    "Основы маркетинга — Г.В. Астратова (учебное пособие)",
-  "Almakuchukuov-K.-MARKETING.pdf":
-    "Маркетинг — К. Алмакучуков (Бишкекская финансово-экономическая академия)",
-  "[Eremin_V.N.]_Marketing_osnovue_i_marketing_infor(BookSee.org).pdf":
-    "Маркетинг: основы и маркетинг информации — В.Н. Ерёмин (учебник)",
-  "Kozlova O.A. Osnovi marketinga - uch. posobie - 2016.pdf":
-    "Основы маркетинга — О.А. Козлова (учебное пособие, 2016)",
-  "marketing-all.pdf": "Основы маркетинга — В.Д. Орехов (МИМ ЛИНК, 2011)",
-  "_Osnovy_marketinga.pdf":
-    "Основы маркетинга (Комсомольский-на-Амуре государственный технический университет)",
-  "Uglinskaya_V.V._Marketing_UP_2020.pdf":
-    "Маркетинг — В.В. Углинская (учебное пособие, 2020)",
-  "up-fgos-markkomm-44.pdf":
-    "Маркетинг — учебное пособие (Дагестанский государственный университет народного хозяйства, ФГОС 38.03.02)",
-  "ùπ½¬«óá â.é. îáα¬ÑΓ¿¡ú πτÑí¡«Ñ »«ß«í¿Ñ.pdf":
-    "Маркетинг — Г.В. Чулкова (Смоленская государственная сельскохозяйственная академия, 2016)",
-};
-
 function hash(value) {
   return createHash("sha256").update(value).digest("hex");
 }
@@ -105,7 +77,7 @@ function dedupeChunks(chunks) {
   return result.map((chunk, index) => ({ ...chunk, chunkIndex: index }));
 }
 
-function buildChunks(documentId, filename, title, pages) {
+function buildChunks(documentId, filename, pages) {
   const chunks = [];
   let totalChars = 0;
   for (const page of pages) {
@@ -123,7 +95,6 @@ function buildChunks(documentId, filename, title, pages) {
         text: boundedText,
         chunkIndex: chunks.length,
         hash: chunkHash,
-        title,
         ...(page.page !== undefined ? { page: page.page } : {}),
       });
       totalChars += boundedText.length;
@@ -164,7 +135,7 @@ async function ingestFile(file) {
   );
   const id = hash(data).slice(0, 32);
   const now = Date.now();
-  const filename = TITLES[file] ? `${TITLES[file]}.pdf` : file;
+  const filename = file;
   return {
     id,
     filename,
@@ -173,13 +144,13 @@ async function ingestFile(file) {
     hash: hash(data),
     createdAt: now,
     updatedAt: now,
-    chunks: buildChunks(id, filename, TITLES[file], pages),
+    chunks: buildChunks(id, filename, pages),
   };
 }
 
 async function main() {
-  const files = (await readdir(BOOKS_DIR)).filter(
-    (f) => f.toLowerCase().endsWith(".pdf") && !SKIP.has(f),
+  const files = (await readdir(BOOKS_DIR)).filter((f) =>
+    f.toLowerCase().endsWith(".pdf"),
   );
   if (files.length === 0) {
     console.log("No PDFs to ingest in", BOOKS_DIR);

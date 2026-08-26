@@ -9,7 +9,6 @@ import { useLocale } from "@/lib/i18n/locale-provider";
 type ServiceKey =
   | "deepseek"
   | "gigachat"
-  | "copilot"
   | "qwen"
   | "yandexgpt"
   | "chatpdf"
@@ -37,7 +36,6 @@ type ServiceKey =
 const services: { key: ServiceKey; image: string }[] = [
   { key: "deepseek", image: "/services/deepseek.webp" },
   { key: "gigachat", image: "/services/gigachat.webp" },
-  { key: "copilot", image: "/services/copilot.webp" },
   { key: "qwen", image: "/services/qwen.webp" },
   { key: "yandexgpt", image: "/services/yandexgpt.webp" },
   { key: "chatpdf", image: "/services/chatpdf.webp" },

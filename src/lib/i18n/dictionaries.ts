@@ -215,12 +215,6 @@ export const en = {
         "Search, analysis and summarization of information; writing and editing texts, translations; personal assistant: planning, help with learning.",
       url: "https://giga.chat",
     },
-    copilot: {
-      name: "Microsoft Copilot",
-      description:
-        "Search, analysis and summarization of information; work with files; writing and editing texts, translations; programming; personal assistant; analysis and generation of images.",
-      url: "https://copilot.microsoft.com",
-    },
     qwen: {
       name: "Qwen",
       description:
@@ -724,12 +718,6 @@ export const ru = {
       description:
         "Поиск, анализ и обобщение информации; написание и редактирование текстов, переводы; персональный помощник: планирование, помощь в обучении.",
       url: "https://giga.chat",
-    },
-    copilot: {
-      name: "Microsoft Copilot",
-      description:
-        "Поиск, анализ и обобщение информации; работа с файлами; написание и редактирование текстов, переводы; программирование; персональный помощник; анализ и создание изображений.",
-      url: "https://copilot.microsoft.com",
     },
     qwen: {
       name: "Qwen",
@@ -1238,12 +1226,6 @@ export const be = {
       description:
         "Пошук, аналіз і абагульненне інфармацыі; напісанне і рэдагаванне тэкстаў, пераклады; персанальны памочнік: планаванне, дапамога ў навучанні.",
       url: "https://giga.chat",
-    },
-    copilot: {
-      name: "Microsoft Copilot",
-      description:
-        "Пошук, аналіз і абагульненне інфармацыі; праца з файламі; напісанне і рэдагаванне тэкстаў, пераклады; праграмаванне; персанальны памочнік; аналіз і стварэнне малюнкаў.",
-      url: "https://copilot.microsoft.com",
     },
     qwen: {
       name: "Qwen",
