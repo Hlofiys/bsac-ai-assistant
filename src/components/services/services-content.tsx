@@ -22,6 +22,12 @@ export function ServicesContent() {
       description: dict.services.deepseek.description,
       url: dict.services.deepseek.url,
     },
+    {
+      key: "nihe-ai",
+      name: dict.services.niheAi.name,
+      description: dict.services.niheAi.description,
+      url: dict.services.niheAi.url,
+    },
   ];
 
   return (

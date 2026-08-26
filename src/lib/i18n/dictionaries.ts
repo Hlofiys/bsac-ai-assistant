@@ -206,6 +206,12 @@ export const en = {
         "A powerful open-weight language model by DeepSeek AI. It powers this assistant's chat, documents, and slide generation.",
       url: "https://www.deepseek.com",
     },
+    niheAi: {
+      name: "AI Technologies in Education and Research",
+      description:
+        "A collection of AI systems and AI-based services for staff of higher education institutions, with recommendations on using AI in education and scientific research by the National Institute for Higher Education.",
+      url: "https://nihe.by/index.php/ru/teh-ii",
+    },
   },
   promptAdmin: {
     tab: "Prompts",
@@ -536,7 +542,7 @@ export const ru = {
     promptsAlt: "Библиотека промптов",
     servicesAlt: "Сервисы ИИ",
   },
-prompts: {
+  prompts: {
     title: "Библиотека промптов",
     description: "Выберите готовый промпт и откройте его в чате.",
     searchPlaceholder: "Поиск промптов…",
@@ -564,6 +570,12 @@ prompts: {
       description:
         "Мощная языковая модель с открытыми весами от DeepSeek AI. Она обеспечивает работу чата, документов и презентаций этого ассистента.",
       url: "https://www.deepseek.com",
+    },
+    niheAi: {
+      name: "Технологии искусственного интеллекта в образовательном процессе и научных исследованиях",
+      description:
+        "Коллекция систем ИИ и сервисов на основе ИИ для сотрудников учреждений высшего образования и дополнительного образования взрослых. Рекомендации по использованию ИИ в образовательном процессе и научных исследованиях от Республиканского института высшей школы.",
+      url: "https://nihe.by/index.php/ru/teh-ii",
     },
   },
   promptAdmin: {
@@ -927,6 +939,12 @@ export const be = {
       description:
         "Магутная моўная мадэль з адкрытымі вагамі ад DeepSeek AI. Яна забяспечвае працу чата, дакументаў і прэзентацый гэтага асістэнта.",
       url: "https://www.deepseek.com",
+    },
+    niheAi: {
+      name: "Тэхналогіі штучнага інтэлекту ў адукацыйным працэсе і навуковых даследаваннях",
+      description:
+        "Калекцыя сістэм ІІ і сэрвісаў на аснове ІІ для супрацоўнікаў устаноў вышэйшай адукацыі і дадатковай адукацыі дарослых. Рэкамендацыі па выкарыстанні ІІ ў адукацыйным працэсе і навуковых даследаваннях ад Рэспубліканскага інстытута вышэйшай школы.",
+      url: "https://nihe.by/index.php/ru/teh-ii",
     },
   },
   promptAdmin: {
