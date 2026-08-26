@@ -38,6 +38,11 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="bg-background text-foreground flex min-h-full flex-col">
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var s=localStorage.getItem("app-theme");var t=(s==="light"||s==="dark"||s==="system")?s:"system";var d=t==="system"?(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t;document.documentElement.classList.add(d);}catch(e){document.documentElement.classList.add(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");}})();`,
+          }}
+        />
         <LocaleProvider>
           <SessionProvider>
             <ThemeProvider defaultTheme="system">{children}</ThemeProvider>

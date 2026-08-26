@@ -16,7 +16,10 @@ export function AppPageShell({ children }: AppPageShellProps) {
     <div className="flex min-h-dvh flex-col">
       <BrandingHeader
         showKnowledgeToggle={false}
-        onToggleSessions={() => router.push("/chat?sidebar=1")}
+        onToggleSessions={() => {
+          window.sessionStorage.setItem("bsac-open-sidebar", "1");
+          router.push("/chat");
+        }}
         sessionsOpen={false}
       />
       <PageNav />

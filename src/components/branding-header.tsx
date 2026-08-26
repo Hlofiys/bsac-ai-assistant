@@ -25,7 +25,8 @@ export function BrandingHeader({
   showKnowledgeToggle = true,
 }: BrandingHeaderProps = {}) {
   const { dict, locale } = useLocale();
-  const { activeSessionId, sessions, setKnowledgeEnabled } = useChatSessions();
+  const { activeSessionId, loaded, sessions, setKnowledgeEnabled } =
+    useChatSessions();
   const branded = getBranding(locale);
   const appName = envAppName ?? branded.appName;
   const shortDescription = envShortDescription ?? branded.shortDescription;
@@ -67,7 +68,7 @@ export function BrandingHeader({
           <Button
             variant={knowledgeEnabled ? "secondary" : "ghost"}
             size="icon"
-            disabled={!activeSessionId}
+            disabled={!activeSessionId || !loaded}
             aria-label={
               knowledgeEnabled ? dict.knowledge.enabled : dict.knowledge.toggle
             }

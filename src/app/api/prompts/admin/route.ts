@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { apiError } from "@/lib/api-error";
 import { requireKnowledgeAdmin } from "@/lib/knowledge/admin-auth";
 import { getPromptStorage } from "@/lib/prompts/storage";
@@ -53,6 +54,7 @@ export async function POST(request: Request) {
   try {
     const { id, ...input } = parsed.data;
     const prompt = await getPromptStorage().upsert(input, id);
+    revalidateTag("prompts", "max");
     return Response.json({ success: true, prompt });
   } catch (error) {
     console.error("[api/prompts/admin] failed to save prompt:", error);
@@ -82,6 +84,7 @@ export async function DELETE(request: Request) {
   try {
     const deleted = await getPromptStorage().delete(parsed.data.id);
     if (!deleted) return apiError("NOT_FOUND", "Prompt not found.", 404);
+    revalidateTag("prompts", "max");
     return Response.json({ success: true });
   } catch (error) {
     console.error("[api/prompts/admin] failed to delete prompt:", error);

@@ -17,10 +17,6 @@ import { interpolate } from "@/lib/i18n/dictionaries";
 import { useLocale } from "@/lib/i18n/locale-provider";
 import type { PromptEntry } from "@/lib/prompts/types";
 
-function buildPromptUrl(prompt: string): string {
-  return `/chat?prompt=${encodeURIComponent(prompt)}&t=${Date.now()}`;
-}
-
 type PromptLibraryProps = {
   initialPrompts: PromptEntry[];
 };
@@ -65,7 +61,8 @@ export function PromptLibrary({ initialPrompts }: PromptLibraryProps) {
   }, [prompts, query, category]);
 
   function handleUsePrompt(prompt: PromptEntry) {
-    router.push(buildPromptUrl(prompt.prompt));
+    window.sessionStorage.setItem("bsac-pending-prompt", prompt.prompt);
+    router.push("/chat");
   }
 
   return (

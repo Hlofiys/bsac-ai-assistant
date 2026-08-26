@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
 import type { UIMessage } from "ai";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
@@ -12,13 +11,13 @@ import { DocumentTools } from "@/components/documents/document-tools";
 import { MessageList } from "@/components/chat/message-list";
 import { PresetPrompts } from "@/components/chat/preset-prompts";
 import { getFriendlyChatError } from "@/lib/chat-errors";
+import { getMessageText } from "@/lib/chat-text";
 import { filesToFileUIParts } from "@/lib/files/file-ui-parts";
 import { useLocale } from "@/lib/i18n/locale-provider";
 import { useChatSessions } from "@/lib/sessions/session-store";
 
 type ChatPanelProps = {
   onPresentationFromDocuments?: (files: File[]) => void;
-  initialPrompt?: string;
 };
 
 type PendingChatState = {
@@ -28,7 +27,6 @@ type PendingChatState = {
 
 export function ChatPanel({
   onPresentationFromDocuments,
-  initialPrompt,
 }: ChatPanelProps = {}) {
   const { activeSessionId, loaded, getSessionMessages } = useChatSessions();
   const pendingRef = React.useRef<PendingChatState>({ input: "", files: [] });
@@ -43,7 +41,6 @@ export function ChatPanel({
     return (
       <ChatPanelFallback
         pendingRef={pendingRef}
-        initialPrompt={initialPrompt}
         onPresentationFromDocuments={onPresentationFromDocuments}
       />
     );
@@ -54,7 +51,6 @@ export function ChatPanel({
       key={activeSessionId}
       sessionId={activeSessionId}
       initialMessages={getSessionMessages(activeSessionId)}
-      initialPrompt={initialPrompt}
       pendingRef={pendingRef}
       onPresentationFromDocuments={onPresentationFromDocuments}
     />
@@ -63,14 +59,12 @@ export function ChatPanel({
 
 function ChatPanelFallback({
   pendingRef,
-  initialPrompt,
   onPresentationFromDocuments,
 }: {
   pendingRef: React.RefObject<PendingChatState>;
-  initialPrompt?: string;
   onPresentationFromDocuments?: (files: File[]) => void;
 }) {
-  const [input, setInput] = React.useState(() => initialPrompt ?? "");
+  const [input, setInput] = React.useState("");
   const [files, setFiles] = React.useState<File[]>([]);
   const [fileError, setFileError] = React.useState<string | null>(null);
 
@@ -142,7 +136,6 @@ function ChatPanelFallback({
 type ChatPanelInnerProps = {
   sessionId: string;
   initialMessages: UIMessage[];
-  initialPrompt?: string;
   pendingRef: React.RefObject<PendingChatState>;
   onPresentationFromDocuments?: (files: File[]) => void;
 };
@@ -150,7 +143,6 @@ type ChatPanelInnerProps = {
 function ChatPanelInner({
   sessionId,
   initialMessages,
-  initialPrompt,
   pendingRef,
   onPresentationFromDocuments,
 }: ChatPanelInnerProps) {
@@ -208,14 +200,28 @@ function ChatPanelInner({
     messages: initialMessages,
   });
 
-  const router = useRouter();
-  const consumedPromptRef = React.useRef<string | undefined>(undefined);
+  const consumedPromptRef = React.useRef(false);
   const pendingHandledRef = React.useRef(false);
-  const [input, setInput] = React.useState(() => initialPrompt ?? "");
+  const sawAssistantTextRef = React.useRef(false);
+  const [input, setInput] = React.useState("");
   const [files, setFiles] = React.useState<File[]>([]);
   const [fileError, setFileError] = React.useState<string | null>(null);
+  const [emptyReplyError, setEmptyReplyError] = React.useState(false);
   const [presetsOpen, setPresetsOpen] = React.useState(false);
   const textareaRef = React.useRef<HTMLTextAreaElement>(null);
+
+  React.useEffect(() => {
+    const last = messages[messages.length - 1];
+    if (last?.role === "assistant" && getMessageText(last).trim()) {
+      sawAssistantTextRef.current = true;
+    }
+    if (status === "ready") {
+      if (!sawAssistantTextRef.current && messages.some((m) => m.role === "assistant")) {
+        setEmptyReplyError(true);
+      }
+      sawAssistantTextRef.current = false;
+    }
+  }, [messages, status]);
 
   React.useEffect(() => {
     if (pendingHandledRef.current) return;
@@ -230,18 +236,19 @@ function ChatPanelInner({
   }, [pendingRef]);
 
   React.useEffect(() => {
-    if (!initialPrompt || consumedPromptRef.current === initialPrompt) return;
-    consumedPromptRef.current = initialPrompt;
-    setInput((prev) => {
-      if (prev === initialPrompt) return prev;
-      return prev.trim() ? `${prev.trim()}\n\n${initialPrompt}` : initialPrompt;
-    });
-    textareaRef.current?.focus();
+    if (consumedPromptRef.current) return;
+    const pendingPrompt = window.sessionStorage.getItem("bsac-pending-prompt");
+    if (!pendingPrompt) return;
     const timer = window.setTimeout(() => {
-      router.replace("/chat", { scroll: false });
+      consumedPromptRef.current = true;
+      window.sessionStorage.removeItem("bsac-pending-prompt");
+      setInput((current) =>
+        current.trim() ? `${current.trim()}\n\n${pendingPrompt}` : pendingPrompt,
+      );
+      textareaRef.current?.focus();
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [initialPrompt, router]);
+  }, []);
 
   React.useEffect(() => {
     updateSessionMessages(sessionId, messages);
@@ -259,6 +266,7 @@ function ChatPanelInner({
     setInput("");
     setFiles([]);
     setFileError(null);
+    setEmptyReplyError(false);
     sendMessage({
       text,
       files: attachments.length > 0 ? attachments : undefined,
@@ -342,6 +350,20 @@ function ChatPanelInner({
         >
           <AlertCircle className="text-destructive size-4 shrink-0" />
           <p className="text-destructive flex-1 text-sm">{fileError}</p>
+        </div>
+      ) : emptyReplyError ? (
+        <div
+          role="alert"
+          className="border-destructive/30 bg-destructive/10 mx-auto mb-2 flex w-full max-w-3xl items-center gap-3 rounded-lg border px-4 py-3"
+        >
+          <AlertCircle className="text-destructive size-4 shrink-0" />
+          <p className="text-destructive flex-1 text-sm">
+            {dict.chat.errors.serviceUnavailableRetry}
+          </p>
+          <Button variant="outline" size="sm" onClick={handleRetry}>
+            <RefreshCw className="size-3.5" aria-hidden="true" />
+            {dict.chat.retry}
+          </Button>
         </div>
       ) : null}
 

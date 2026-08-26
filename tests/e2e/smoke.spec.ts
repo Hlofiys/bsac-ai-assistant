@@ -246,6 +246,7 @@ test.describe("BSAC AI Assistant smoke test", () => {
       });
     });
     await page.goto("/chat");
+    await expect(page.getByTestId("knowledge-toggle").first()).toBeEnabled();
     await page.locator('input[type="file"]').setInputFiles({
       name: "manual.txt",
       mimeType: "text/plain",
@@ -288,6 +289,7 @@ test.describe("BSAC AI Assistant smoke test", () => {
       });
     });
     await page.goto("/chat");
+    await expect(page.getByTestId("knowledge-toggle").first()).toBeEnabled();
     await page.locator('input[type="file"]').setInputFiles({
       name: "notes.txt",
       mimeType: "text/plain",
@@ -317,6 +319,7 @@ test.describe("BSAC AI Assistant smoke test", () => {
       });
     });
     await page.goto("/chat");
+    await expect(page.getByTestId("knowledge-toggle").first()).toBeEnabled();
     await page.locator('input[type="file"]').setInputFiles({
       name: "source.txt",
       mimeType: "text/plain",

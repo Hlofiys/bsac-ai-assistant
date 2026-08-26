@@ -14,40 +14,40 @@ import { useLocale } from "@/lib/i18n/locale-provider";
 type ChatLayoutProps = {
   envAppName?: string | null;
   envShortDescription?: string | null;
-  initialPrompt?: string;
-  initialSidebarOpen?: boolean;
 };
 
 export function ChatLayout({
   envAppName,
   envShortDescription,
-  initialPrompt,
-  initialSidebarOpen = false,
 }: ChatLayoutProps = {}) {
   const { dict } = useLocale();
   const router = useRouter();
   const [desktopSidebarOpen, setDesktopSidebarOpen] = React.useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = React.useState(false);
   const [isMobile, setIsMobile] = React.useState(
-    () => typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches,
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(max-width: 767px)").matches,
   );
   const [presentationOpen, setPresentationOpen] = React.useState(false);
   const [presentationFiles, setPresentationFiles] = React.useState<File[]>([]);
 
-  const consumedSidebarRef = React.useRef(false);
+  const sidebarFlagHandledRef = React.useRef(false);
   React.useEffect(() => {
-    if (!initialSidebarOpen || consumedSidebarRef.current) return;
+    if (sidebarFlagHandledRef.current) return;
+    if (window.sessionStorage.getItem("bsac-open-sidebar") !== "1") return;
     const timer = window.setTimeout(() => {
+      sidebarFlagHandledRef.current = true;
+      window.sessionStorage.removeItem("bsac-open-sidebar");
       if (isMobile) {
         setMobileSidebarOpen(true);
       } else {
         setDesktopSidebarOpen(true);
       }
-      consumedSidebarRef.current = true;
       router.replace("/chat", { scroll: false });
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [initialSidebarOpen, isMobile, router]);
+  }, [isMobile, router]);
 
   React.useEffect(() => {
     const query = window.matchMedia("(max-width: 767px)");
@@ -98,7 +98,6 @@ export function ChatLayout({
 
       <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <ChatPanel
-          initialPrompt={initialPrompt}
           onPresentationFromDocuments={handlePresentationFromDocuments}
         />
 
