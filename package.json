@@ -27,7 +27,7 @@
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.41",
-    "@ai-sdk/react": "^4.0.68",
+    "@ai-sdk/react": "^4.0.86",
     "@base-ui/react": "^1.7.0",
     "ai": "^7.0.65",
     "class-variance-authority": "^0.7.1",
